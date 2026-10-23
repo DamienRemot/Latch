@@ -1,5 +1,5 @@
 const REMINDER_FONT_COLOR  = '#999999';
-const DAY_COLOR_PALETTE  = {
+const WORKOUT_COLOR_PALETTE  = {
   'Dos':                    { background: '#4a86c5', light: '#cfe2f3' },
   'Quads/Fessiers':         { background: '#38761d', light: '#d9ead3' },
   'Pecs/Abdos':             { background: '#cc4125', light: '#f4cccc' },
