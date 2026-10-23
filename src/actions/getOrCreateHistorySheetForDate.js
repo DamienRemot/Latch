@@ -84,3 +84,28 @@ function getOrCreateHistorySheetForDate(spreadsheet, targetDate) {
     currentStartDate = newStartDate;
   }
 }
+
+
+
+// ---------------------------------------------------------------------------
+// Helpers: naming convention of the history sheets ("<prefix> <number>").
+// Used only by getOrCreateHistorySheetForDate; the prefix itself is defined
+// in config/sheetNames.js (HISTORY_SHEET_PREFIX).
+// ---------------------------------------------------------------------------
+
+/**
+ * Builds the name of a history sheet from its number (e.g. 7 -> "Semaine 7").
+ */
+function historySheetName(historyNumber) {
+  return HISTORY_SHEET_PREFIX + historyNumber;
+}
+
+
+/**
+ * Extracts the number from a history sheet name (e.g. "Semaine 7" -> 7).
+ * Returns null if the sheet is not a history sheet.
+ */
+function parseHistoryNumber(sheetName) {
+  const match = new RegExp('^' + HISTORY_SHEET_PREFIX + '(\\d+)$').exec(sheetName);
+  return match ? parseInt(match[1], 10) : null;
+}
