@@ -1,4 +1,4 @@
-const WORKOUT_TABLE_COL_WIDTHS 	= [300, 80, 70, 70, 70, 70, 70, 70, 70, 70, 85, 700];
+const STANDARD_TABLE_COL_WIDTHS 	= [300, 80, 70, 70, 70, 70, 70, 70, 70, 70, 85, 700];
 
 const EXERCISE_REPS_COLS 		= [3, 5, 7, 9];
 const EXERCISE_WEIGHT_COLS 		= EXERCISE_REPS_COLS.map(col => col + 1);

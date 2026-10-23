@@ -25,7 +25,7 @@ function formatHistoryTable(historySheet, titleRow, tableRowCount) {
   titleCell
     .setFontLine('underline');
   titleCell
-    .setFontSize(11);
+    .setFontSize(HISTORY_TABLE_TITLE_FONT_SIZE);
   titleCell
     .setHorizontalAlignment('center');
 
@@ -87,7 +87,7 @@ function formatNewHistorySheet(newHistorySheet) {
   const titleCell = newHistorySheet
     .getRange(HISTORY_TITLE_ROW, STANDARD_START_COL);
   titleCell.setFontWeight('bold');
-  titleCell.setFontSize(HISTORY_TITLE_FONT_SIZE);
+  titleCell.setFontSize(HISTORY_MAIN_TITLE_FONT_SIZE);
   titleCell.setHorizontalAlignment('center');
   titleCell.setVerticalAlignment('middle');
 
@@ -97,7 +97,7 @@ function formatNewHistorySheet(newHistorySheet) {
   datesRange.setHorizontalAlignment('center');
   datesRange.setVerticalAlignment('middle');
 
-  WORKOUT_TABLE_COL_WIDTHS.forEach((width, i) => {
+  STANDARD_TABLE_COL_WIDTHS.forEach((width, i) => {
     newHistorySheet
       .setColumnWidth(i + 1, width);
   });
