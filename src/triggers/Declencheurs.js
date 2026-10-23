@@ -1,7 +1,7 @@
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Séance')
-    .addItem('Enregistrer la séance du jour', 'enregistrerSeance')
+    .addItem('Enregistrer la séance du jour', 'saveWorkout')
     .addToUi();
 
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
@@ -24,9 +24,9 @@ function onEdit(e) {
   if (ligne === WORKOUT_TITLE_ROW && colonne === STANDARD_START_COL) {
     const spreadsheet = workoutSheet.getParent();
     const feuilleProgramme = spreadsheet.getSheetByName(PROGRAM_SHEET_NAME );
-    const feuilleListe = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME );
+    const exerciseListSheet = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME );
     colorierSeance(workoutSheet);
-    genererTableauSeance(workoutSheet, feuilleProgramme, feuilleListe);
+    genererTableauSeance(workoutSheet, feuilleProgramme, exerciseListSheet);
     return;
   }
 
@@ -35,9 +35,9 @@ function onEdit(e) {
     const nomExercice = cellule.getValue();
     if (nomExercice) {
       const spreadsheet = workoutSheet.getParent();
-      const feuilleListe = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME );
-      const exercicesListeComplete = obtenirListeExercicesComplete(feuilleListe);
-      regenererLigneDepuisListe(workoutSheet, ligne, nomExercice, feuilleListe, exercicesListeComplete);
+      const exerciseListSheet = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME );
+      const exercicesListeComplete = obtenirListeExercicesComplete(exerciseListSheet);
+      regenererLigneDepuisListe(workoutSheet, ligne, nomExercice, exerciseListSheet, exercicesListeComplete);
     }
     return;
   }

@@ -91,10 +91,10 @@ function mettreEnFormeNouvelleFeuilleSemaine(nouvelleFeuilleSemaine) {
       .setRowHeights(1, nouvelleFeuilleSemaine.getMaxRows(), 50);
 }
 
-function mettreEnFormeListeExercice(feuilleListe, ancienneDerniereLigneListe, nouvelleDerniereLigneListe) {
+function mettreEnFormeListeExercice(exerciseListSheet, ancienneDerniereLigneListe, nouvelleDerniereLigneListe) {
   const nbNouveauxExercicesListe = nouvelleDerniereLigneListe - ancienneDerniereLigneListe;
   
-  const plageNouveauxExercicesListe = feuilleListe
+  const plageNouveauxExercicesListe = exerciseListSheet
     .getRange(ancienneDerniereLigneListe + 1, STANDARD_START_COL, nbNouveauxExercicesListe, STANDARD_COL_COUNT);
   plageNouveauxExercicesListe
     .setBorder(true, null, null, null, null, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
@@ -103,12 +103,12 @@ function mettreEnFormeListeExercice(feuilleListe, ancienneDerniereLigneListe, no
   plageNouveauxExercicesListe
     .setBorder(null, true, true, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
 
-  feuilleListe
+  exerciseListSheet
     .getRange(ancienneDerniereLigneListe + 1, EXERCISE_REPS_COLS[0], nbNouveauxExercicesListe, REPS_AND_WEIGHT_COL_COUNT)
     .setBorder(null, null, null, null, true, null, '#000000', SpreadsheetApp.BorderStyle.SOLID);
   
   EXERCISE_REPS_COLS.forEach((colonneRepetitions) => {
-    feuilleListe
+    exerciseListSheet
       .getRange(ancienneDerniereLigneListe + 1, colonneRepetitions, nbNouveauxExercicesListe, 2)
       .setBorder(null, null, null, null, false, null);
   });

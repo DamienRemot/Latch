@@ -2,7 +2,7 @@
  * Génère le tableau de la feuille "Séance" pour le jour donné et efface l'ancien tableau (lignes 4+)
  * pour le remplacer par une ligne par exercice du Programme, pré-remplie depuis "Liste Exercices"
  */
-function genererTableauSeance(workoutSheet, feuilleProgramme, feuilleListe) {
+function genererTableauSeance(workoutSheet, feuilleProgramme, exerciseListSheet) {
   // recherche de la ligne du jour dans "Programme"
   const nomSeance = workoutSheet
     .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL)
@@ -33,7 +33,7 @@ function genererTableauSeance(workoutSheet, feuilleProgramme, feuilleListe) {
   }
   
   // charge la liste des exercices connus dans "Liste Exercices" (pour la recherche)
-  const listeExercicesComplete = obtenirListeExercicesComplete(feuilleListe)
+  const listeExercicesComplete = obtenirListeExercicesComplete(exerciseListSheet)
 
   colorierSeance(workoutSheet);
 
@@ -42,13 +42,13 @@ function genererTableauSeance(workoutSheet, feuilleProgramme, feuilleListe) {
     const ligneExerciceSeance = WORKOUT_FIRST_EXERCISE_ROW + i;
 
     workoutSheet.getRange(ligneExerciceSeance, 1).setValue(nomExercice);    
-    regenererLigneDepuisListe(workoutSheet, ligneExerciceSeance, nomExercice, feuilleListe, listeExercicesComplete);
+    regenererLigneDepuisListe(workoutSheet, ligneExerciceSeance, nomExercice, exerciseListSheet, listeExercicesComplete);
   });
 }
 
-function obtenirListeExercicesComplete(feuilleListe) {
-  const derniereLigneListe = feuilleListe.getLastRow();
-  const exercicesListeComplete = feuilleListe
+function obtenirListeExercicesComplete(exerciseListSheet) {
+  const derniereLigneListe = exerciseListSheet.getLastRow();
+  const exercicesListeComplete = exerciseListSheet
     .getRange(EXERCISE_LIST_FIRST_ROW, 1, Math.max(derniereLigneListe - EXERCISE_LIST_FIRST_ROW + 1, 1), 1)
     .getValues()
     .map(r => r[0]);
@@ -60,7 +60,7 @@ function obtenirListeExercicesComplete(feuilleListe) {
  * donné depuis "Liste Exercices", et la remet en gris/italique.
  * Appelée par onEdit quand l'exercice (colonne A) change sur une ligne individuelle.
  */
-function regenererLigneDepuisListe(workoutSheet, ligneExerciceSeance, nomExercice, feuilleListe, exercicesListe) {
+function regenererLigneDepuisListe(workoutSheet, ligneExerciceSeance, nomExercice, exerciseListSheet, exercicesListe) {
 
   const indexExistant = exercicesListe.indexOf(nomExercice);
   if (indexExistant === -1) {
@@ -69,7 +69,7 @@ function regenererLigneDepuisListe(workoutSheet, ligneExerciceSeance, nomExercic
 
   const ligneExerciceListe = EXERCISE_LIST_FIRST_ROW + indexExistant;
 
-  const donneesHistorique = feuilleListe
+  const donneesHistorique = exerciseListSheet
     .getRange(ligneExerciceListe, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1)
     .getValues();
 
