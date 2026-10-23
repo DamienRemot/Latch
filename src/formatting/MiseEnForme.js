@@ -1,20 +1,20 @@
 function mettreEnFormeUnHistorique(feuilleSemaine, ligneTitre, nbLignesTableau) {
   const celluleTitre = feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD)
+    .getRange(ligneTitre, STANDARD_START_COL)
   const celluleTempsTexte = feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 1);
+    .getRange(ligneTitre, STANDARD_START_COL + 1);
   const celluleTempsValeur = feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 2);
+    .getRange(ligneTitre, STANDARD_START_COL + 2);
   const celluleDerniereTexte = feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 3);
+    .getRange(ligneTitre, STANDARD_START_COL + 3);
   const celluleDerniereValeur = feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 4);
+    .getRange(ligneTitre, STANDARD_START_COL + 4);
   const plageTitreEtStats = feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD, 1, 5)
+    .getRange(ligneTitre, STANDARD_START_COL, 1, 5)
   const plageEnTete = feuilleSemaine
-    .getRange(ligneTitre + 1, COLONNE_DEBUT_STANDARD, 1, NB_COLONNES_STANDARD)
+    .getRange(ligneTitre + 1, STANDARD_START_COL, 1, STANDARD_COL_COUNT)
   const plageContenuTableau = feuilleSemaine
-    .getRange(ligneTitre + 2, COLONNE_DEBUT_STANDARD, nbLignesTableau - 1, NB_COLONNES_STANDARD)
+    .getRange(ligneTitre + 2, STANDARD_START_COL, nbLignesTableau - 1, STANDARD_COL_COUNT)
   
   celluleTitre
     .setFontColor('white');
@@ -54,36 +54,36 @@ function mettreEnFormeUnHistorique(feuilleSemaine, ligneTitre, nbLignesTableau) 
 
 function poserBorduresSurUnHistorique(feuilleSemaine, ligneTitre, nbLignesTableau) {
   const plage_titre = feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD, 1, 5)
+    .getRange(ligneTitre, STANDARD_START_COL, 1, 5)
   plage_titre
     .setBorder(true, true, false, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
   plage_titre
     .setBorder(null, null, true, null, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
 
   feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD)
+    .getRange(ligneTitre, STANDARD_START_COL)
     .setBorder(null, null, null, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
   
   feuilleSemaine
-    .getRange(ligneTitre + nbLignesTableau, COLONNE_DEBUT_STANDARD, 1 , NB_COLONNES_STANDARD)
+    .getRange(ligneTitre + nbLignesTableau, STANDARD_START_COL, 1 , STANDARD_COL_COUNT)
     .setBorder(null, null, true, null, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
 }
 
 function mettreEnFormeNouvelleFeuilleSemaine(nouvelleFeuilleSemaine) {
     const celluleSemaineDu = nouvelleFeuilleSemaine
-      .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DEBUT_STANDARD);
+      .getRange(HISTORY_TITLE_ROW, STANDARD_START_COL);
     celluleSemaineDu.setFontWeight('bold');
-    celluleSemaineDu.setFontSize(FONT_SIZE_SEMAINE_DU);
+    celluleSemaineDu.setFontSize(HISTORY_TITLE_FONT_SIZE);
     celluleSemaineDu.setHorizontalAlignment('center');
     celluleSemaineDu.setVerticalAlignment('middle');
 
     const plageDatesEtAu = nouvelleFeuilleSemaine
-      .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DATE_DEBUT_SEMAINE, 1, 3);
+      .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL, 1, 3);
     plageDatesEtAu.setFontWeight('bold');
     plageDatesEtAu.setHorizontalAlignment('center');
     plageDatesEtAu.setVerticalAlignment('middle');
 
-    LARGEURS_COLONNES_TABLEAU_SEANCE.forEach((largeur, i) => {
+    WORKOUT_TABLE_COL_WIDTHS.forEach((largeur, i) => {
       nouvelleFeuilleSemaine
         .setColumnWidth(i + 1, largeur);
     });
@@ -95,7 +95,7 @@ function mettreEnFormeListeExercice(feuilleListe, ancienneDerniereLigneListe, no
   const nbNouveauxExercicesListe = nouvelleDerniereLigneListe - ancienneDerniereLigneListe;
   
   const plageNouveauxExercicesListe = feuilleListe
-    .getRange(ancienneDerniereLigneListe + 1, COLONNE_DEBUT_STANDARD, nbNouveauxExercicesListe, NB_COLONNES_STANDARD);
+    .getRange(ancienneDerniereLigneListe + 1, STANDARD_START_COL, nbNouveauxExercicesListe, STANDARD_COL_COUNT);
   plageNouveauxExercicesListe
     .setBorder(true, null, null, null, null, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
   plageNouveauxExercicesListe
@@ -104,10 +104,10 @@ function mettreEnFormeListeExercice(feuilleListe, ancienneDerniereLigneListe, no
     .setBorder(null, true, true, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
 
   feuilleListe
-    .getRange(ancienneDerniereLigneListe + 1, COLONNES_REPETITIONS_EXERCICES[0], nbNouveauxExercicesListe, NB_COLONNES_REPS_ET_CHARGES)
+    .getRange(ancienneDerniereLigneListe + 1, EXERCISE_REPS_COLS[0], nbNouveauxExercicesListe, REPS_AND_WEIGHT_COL_COUNT)
     .setBorder(null, null, null, null, true, null, '#000000', SpreadsheetApp.BorderStyle.SOLID);
   
-  COLONNES_REPETITIONS_EXERCICES.forEach((colonneRepetitions) => {
+  EXERCISE_REPS_COLS.forEach((colonneRepetitions) => {
     feuilleListe
       .getRange(ancienneDerniereLigneListe + 1, colonneRepetitions, nbNouveauxExercicesListe, 2)
       .setBorder(null, null, null, null, false, null);
@@ -115,7 +115,7 @@ function mettreEnFormeListeExercice(feuilleListe, ancienneDerniereLigneListe, no
 }
 
 function styliserRappelsSeance(plageRepsEtCharges) {
-  plageRepsEtCharges.setFontColor(COULEUR_HISTORIQUE);
+  plageRepsEtCharges.setFontColor(REMINDER_FONT_COLOR);
   plageRepsEtCharges.setFontStyle('italic');
 }
 

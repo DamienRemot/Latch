@@ -12,45 +12,45 @@ function archiverSeanceDansSemaine(feuilleSeance) {
   const feuilleSemaine = resultatSemaine.feuille;
 
   // recherche de la prochaine ligne sur laquelle coller le nouvel historique
-  const ligneTitre = feuilleSemaine.getLastRow() + NB_LIGNES_ENTRE_TABLEAUX_SEMAINE + 1;
+  const ligneTitre = feuilleSemaine.getLastRow() + HISTORY_TABLE_GAP_ROW_COUNT + 1;
 
   // recherche du nombre d'exercice dans la séance
-  const nbLignesExercices = feuilleSeance.getLastRow() - LIGNE_PREMIER_EXERCICE_SEANCE + 1;
+  const nbLignesExercices = feuilleSeance.getLastRow() - WORKOUT_FIRST_EXERCISE_ROW + 1;
   if (nbLignesExercices <= 0) return;
   const nbLignesTableau = 1 + nbLignesExercices;
 
   // recherche du jour et de la séance associée
   const nomSeance = feuilleSeance
-    .getRange(LIGNE_TITRE_SEANCE, COLONNE_DEBUT_STANDARD)
+    .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL)
     .getValue()
 
   // recherche du temps total de la séance
   const tempsTotalValeur = feuilleSeance
-    .getRange(LIGNE_TITRE_SEANCE, COLONNE_TEMPS_VALEUR_SEANCE)
+    .getRange(WORKOUT_TITLE_ROW, WORKOUT_TIME_VALUE_COL)
     .getDisplayValue();
 
   // écriture du titre et des stats du nouvel historique 
   feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD)
+    .getRange(ligneTitre, STANDARD_START_COL)
     .setValue(nomSeance);
   feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 1)
+    .getRange(ligneTitre, STANDARD_START_COL + 1)
     .setValue('Temps total');
   feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 2)
+    .getRange(ligneTitre, STANDARD_START_COL + 2)
     .setValue(tempsTotalValeur);
   feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 3)
+    .getRange(ligneTitre, STANDARD_START_COL + 3)
     .setValue('Faite le');
   feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 4)
+    .getRange(ligneTitre, STANDARD_START_COL + 4)
     .setValue(aujourdhui);
   
   // écriture du ontenu du nouvel historique
   const plageSourceFormat = feuilleSeance
-    .getRange(LIGNE_EN_TETE_SEANCE, 1, nbLignesTableau, NB_COLONNES_STANDARD);
+    .getRange(WORKOUT_HEADER_ROW, 1, nbLignesTableau, STANDARD_COL_COUNT);
   const plageDestinationFormat = feuilleSemaine
-    .getRange(ligneTitre + 1, COLONNE_DEBUT_STANDARD, nbLignesTableau, NB_COLONNES_STANDARD);
+    .getRange(ligneTitre + 1, STANDARD_START_COL, nbLignesTableau, STANDARD_COL_COUNT);
   plageSourceFormat.copyTo(plageDestinationFormat, SpreadsheetApp.CopyPasteType.PASTE_VALUES, false);
   plageSourceFormat.copyTo(plageDestinationFormat, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
 
@@ -69,7 +69,7 @@ function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
   // recherche les feuilles qui matchent le pattern "Semaine n", et les tri avec leur numéro
   const feuillesSemaineAvecNumero = classeur
     .getSheets()
-    .map(f => ({ feuille: f, numero: parseWeekNumber(f.getName()) }))
+    .map(f => ({ feuille: f, numero: parseHistoryNumber(f.getName()) }))
     .filter(w => w.numero !== null)
     .sort((a, b) => b.numero - a.numero);
 
@@ -85,7 +85,7 @@ function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
   // defini la date de début de semaine
   const dateDebut = new Date(
     derniereFeuilleSemaine
-      .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DATE_DEBUT_SEMAINE)
+      .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL)
       .getValue()
   );
   dateDebut.setHours(0, 0, 0, 0);
@@ -93,7 +93,7 @@ function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
   // defini la date de fin de semaine
   const dateFin = new Date(
     derniereFeuilleSemaine
-      .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DATE_FIN_SEMAINE)
+      .getRange(HISTORY_TITLE_ROW, HISTORY_END_DATE_COL)
       .getValue()
   );
   dateFin.setHours(0, 0, 0, 0);
@@ -108,7 +108,7 @@ function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
 
   // garde-fou si la date du jour précède la dernière semaine existante
   if (dateJour.getTime() < dateDebut.getTime()) {
-    throw new Error('Today is before the start of the latest week sheet.');
+    throw new Error('Today is before the start of the latest history sheet.');
   }
 
   while (true) {
@@ -121,19 +121,19 @@ function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
 
     // génère la nouvelle feuille "Semaine n"
     const nouvelleFeuilleSemaine = classeur
-      .insertSheet(weekSheetName(numeroCourant), WEEK_SHEETS_START_INDEX);
+      .insertSheet(historySheetName(numeroCourant), HISTORY_SHEETS_START_INDEX);
 
     nouvelleFeuilleSemaine
-      .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DEBUT_STANDARD)
+      .getRange(HISTORY_TITLE_ROW, STANDARD_START_COL)
       .setValue('Semaine du');
     nouvelleFeuilleSemaine
-      .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DATE_DEBUT_SEMAINE)
+      .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL)
       .setValue(nouveauDebut);
     nouvelleFeuilleSemaine
-      .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DATE_DEBUT_SEMAINE + 1)
+      .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL + 1)
       .setValue('au');
     nouvelleFeuilleSemaine
-      .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DATE_FIN_SEMAINE)
+      .getRange(HISTORY_TITLE_ROW, HISTORY_END_DATE_COL)
       .setValue(nouveauFin);
 
     // mise en forme de la nouvelle feuille

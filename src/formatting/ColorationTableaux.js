@@ -9,18 +9,18 @@ function colorierProgramme(feuilleProgramme) {
 
   // récupère la liste des jours/séances
   const joursListe = feuilleProgramme
-    .getRange(LIGNE_PREMIERE_SEANCE_PROGRAMME, COLONNE_DEBUT_STANDARD, nbSeances, 1)
+    .getRange(PROGRAM_FIRST_WORKOUT_ROW, STANDARD_START_COL, nbSeances, 1)
     .getValues();
 
   // colorie le tableau selon PALETTE_COULEURS_JOURS
   joursListe.forEach((ligneJour, i) => {
-    const couleurs = PALETTE_COULEURS_JOURS[ligneJour[0]];
+    const couleurs = DAY_COLOR_PALETTE[ligneJour[0]];
     if (!couleurs) return; 
 
-    const numeroLigne = LIGNE_PREMIERE_SEANCE_PROGRAMME + i;
+    const numeroLigne = PROGRAM_FIRST_WORKOUT_ROW + i;
     feuilleProgramme
-      .getRange(numeroLigne, COLONNE_DEBUT_STANDARD, 1, NB_COLONNES_PROGRAMME)
-      .setBackground(couleurs.clair);
+      .getRange(numeroLigne, STANDARD_START_COL, 1, PROGRAM_COL_COUNT)
+      .setBackground(couleurs.light);
   });
 }
 
@@ -33,17 +33,17 @@ function colorierProgramme(feuilleProgramme) {
 function colorierSeance(feuilleSeance) {
   // récupère le jour affiché sur le sélecteur et la couleur correspondante
   const celluleNomSeance = feuilleSeance
-    .getRange(LIGNE_TITRE_SEANCE, COLONNE_DEBUT_STANDARD);
+    .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL);
   const nomSeance = celluleNomSeance.getValue();
-  const couleurs = PALETTE_COULEURS_JOURS[nomSeance];
+  const couleurs = DAY_COLOR_PALETTE[nomSeance];
   if (!couleurs) return;
 
   // colorie le tableau
   celluleNomSeance
-    .setBackground(couleurs.clair);
+    .setBackground(couleurs.light);
   feuilleSeance
-    .getRange(LIGNE_EN_TETE_SEANCE, COLONNE_DEBUT_STANDARD, 1, NB_COLONNES_STANDARD)
-    .setBackground(couleurs.fond);
+    .getRange(WORKOUT_HEADER_ROW, STANDARD_START_COL, 1, STANDARD_COL_COUNT)
+    .setBackground(couleurs.background);
 }
 
   
@@ -52,12 +52,12 @@ function colorierSeance(feuilleSeance) {
  * vive du jour, et les 4 cellules de stats en couleur claire du jour.
  */
 function colorierUnHistorique(feuilleSemaine, ligneTitre, nomSeance) {
-  const couleurs = PALETTE_COULEURS_JOURS[nomSeance];
+  const couleurs = DAY_COLOR_PALETTE[nomSeance];
   if (!couleurs) return;
   feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD)
-    .setBackground(couleurs.fond);
+    .getRange(ligneTitre, STANDARD_START_COL)
+    .setBackground(couleurs.background);
   feuilleSemaine
-    .getRange(ligneTitre, COLONNE_DEBUT_STANDARD + 1, 1, 4)
-    .setBackground(couleurs.clair);
+    .getRange(ligneTitre, STANDARD_START_COL + 1, 1, 4)
+    .setBackground(couleurs.light);
 }

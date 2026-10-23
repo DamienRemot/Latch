@@ -21,7 +21,7 @@ function onEdit(e) {
   const ligne = cellule.getRow();
 
   // cas 1 : changement de la séance du jour
-  if (ligne === LIGNE_TITRE_SEANCE && colonne === COLONNE_DEBUT_STANDARD) {
+  if (ligne === WORKOUT_TITLE_ROW && colonne === STANDARD_START_COL) {
     const classeur = feuilleSeance.getParent();
     const feuilleProgramme = classeur.getSheetByName(SHEET_PROGRAM);
     const feuilleListe = classeur.getSheetByName(SHEET_EXERCISE_LIST);
@@ -31,7 +31,7 @@ function onEdit(e) {
   }
 
   // cas 2 : changement d'exercice sur une ligne individuelle
-  if (ligne >= LIGNE_PREMIER_EXERCICE_SEANCE && colonne === COLONNE_DEBUT_STANDARD) {
+  if (ligne >= WORKOUT_FIRST_EXERCISE_ROW && colonne === STANDARD_START_COL) {
     const nomExercice = cellule.getValue();
     if (nomExercice) {
       const classeur = feuilleSeance.getParent();
@@ -44,9 +44,9 @@ function onEdit(e) {
 
   // cas 3 : édition d'une cellule de données
   if (
-    ligne >= LIGNE_PREMIER_EXERCICE_SEANCE 
-    && colonne >= COLONNE_DEBUT_STANDARD + 1 
-    && colonne <= COLONNE_DEBUT_STANDARD + NB_COLONNES_STANDARD - 1
+    ligne >= WORKOUT_FIRST_EXERCISE_ROW 
+    && colonne >= STANDARD_START_COL + 1 
+    && colonne <= STANDARD_START_COL + STANDARD_COL_COUNT - 1
   ) {
     retirerStyleRappelsSeance(cellule)
   }

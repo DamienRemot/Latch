@@ -1,41 +1,28 @@
-const COULEUR_HISTORIQUE = '#999999';
-const PALETTE_COULEURS_JOURS = {
-  'Dos':                    { fond: '#4a86c5', clair: '#cfe2f3' },
-  'Quads/Fessiers':         { fond: '#38761d', clair: '#d9ead3' },
-  'Pecs/Abdos':             { fond: '#cc4125', clair: '#f4cccc' },
-  'Ischios/Lombaires':      { fond: '#45818e', clair: '#d0e0e3' }, 
-  'Epaules':                { fond: '#a64d79', clair: '#ead1dc' },
-  'Biceps/Triceps':         { fond: '#e69138', clair: '#fce5cd' },
-  'Epaules/Biceps/Triceps': { fond: '#d9695f', clair: '#f6d5d1' },
-  'Bonus':                  { fond: '#666666', clair: '#e0e0e0' }
-};
+const STANDARD_START_COL = 1;
+const EXERCISE_REPS_COLS = [3, 5, 7, 9];
+const EXERCISE_WEIGHT_COLS = EXERCISE_REPS_COLS.map(col => col + 1);
+const SETS_PER_WORKOUT = EXERCISE_REPS_COLS.length;
+const REPS_AND_WEIGHT_COL_COUNT = SETS_PER_WORKOUT * 2;
+const FIXED_COL_COUNT = 4; // columns other than the reps/weight pairs
+const STANDARD_COL_COUNT = FIXED_COL_COUNT + REPS_AND_WEIGHT_COL_COUNT;
 
-const COLONNE_DEBUT_STANDARD = 1;
-const COLONNES_REPETITIONS_EXERCICES = [3, 5, 7, 9];
-const COLONNES_CHARGES_EXERCICES = COLONNES_REPETITIONS_EXERCICES.map(col => col + 1);
-const NB_SERIES_PAR_SEANCE = COLONNES_REPETITIONS_EXERCICES.length;
-const NB_COLONNES_STANDARD = 4 + NB_SERIES_PAR_SEANCE * 2;
-const NB_COLONNES_REPS_ET_CHARGES = NB_SERIES_PAR_SEANCE * 2
+const WORKOUT_TABLE_COL_WIDTHS = [300, 80, 70, 70, 70, 70, 70, 70, 70, 70, 85, 700];
 
-const LARGEURS_COLONNES_TABLEAU_SEANCE = [300, 80, 70, 70, 70, 70, 70, 70, 70, 70, 85, 700];
+const WORKOUT_TITLE_ROW = 1;
+const WORKOUT_HEADER_ROW = 2;
+const WORKOUT_FIRST_EXERCISE_ROW = WORKOUT_HEADER_ROW + 1;
+const WORKOUT_TIME_LABEL_COL = 3;
+const WORKOUT_TIME_VALUE_COL = WORKOUT_TIME_LABEL_COL + 1;
 
+const EXERCISE_LIST_HEADER_ROW = 1;
+const EXERCISE_LIST_FIRST_ROW = EXERCISE_LIST_HEADER_ROW + 1;      
 
-const LIGNE_TITRE_SEANCE = 1;
-const LIGNE_EN_TETE_SEANCE = 2;
-const LIGNE_PREMIER_EXERCICE_SEANCE = LIGNE_EN_TETE_SEANCE + 1;
-const COLONNE_TEMPS_TEXTE_SEANCE = 3;
-const COLONNE_TEMPS_VALEUR_SEANCE = COLONNE_TEMPS_TEXTE_SEANCE + 1;
+const HISTORY_TITLE_ROW = 1;
+const HISTORY_TABLE_GAP_ROW_COUNT = 1;
+const HISTORY_START_DATE_COL = 2;
+const HISTORY_END_DATE_COL = 4;
+const HISTORY_TITLE_FONT_SIZE = 12;
 
-const LIGNE_EN_TETE_LISTE = 1;
-const LIGNE_PREMIER_EXERCICE_LISTE = LIGNE_EN_TETE_LISTE + 1;      
-
-const LIGNE_TITRE_SEMAINE = 1;
-const LIGNE_PREMIER_TABLEAU_SEMAINE = 3;
-const NB_LIGNES_ENTRE_TABLEAUX_SEMAINE = 1;
-const COLONNE_DATE_DEBUT_SEMAINE = 2;
-const COLONNE_DATE_FIN_SEMAINE = 4;
-const FONT_SIZE_SEMAINE_DU = 12
-
-const LIGNE_EN_TETE_PROGRAMME = 1;
-const LIGNE_PREMIERE_SEANCE_PROGRAMME = LIGNE_EN_TETE_PROGRAMME + 1;      
-const NB_COLONNES_PROGRAMME = 3;
+const PROGRAM_HEADER_ROW = 1;
+const PROGRAM_FIRST_WORKOUT_ROW = PROGRAM_HEADER_ROW + 1;      
+const PROGRAM_COL_COUNT = 3;
