@@ -5,8 +5,8 @@ function onOpen() {
     .addToUi();
 
   const classeur = SpreadsheetApp.getActiveSpreadsheet();
-  const feuilleSeance = classeur.getSheetByName('Séance');
-  const feuilleProgramme = classeur.getSheetByName('Programme');
+  const feuilleSeance = classeur.getSheetByName(SHEET_WORKOUT);
+  const feuilleProgramme = classeur.getSheetByName(SHEET_PROGRAM);
 
   colorierProgramme(feuilleProgramme);
   colorierSeance(feuilleSeance);
@@ -14,7 +14,7 @@ function onOpen() {
 
 function onEdit(e) {
   const feuilleSeance = e.source.getActiveSheet();
-  if (feuilleSeance.getName() !== 'Séance') return;
+  if (feuilleSeance.getName() !== SHEET_WORKOUT) return;
 
   const cellule = e.range;
   const colonne = cellule.getColumn();
@@ -23,8 +23,8 @@ function onEdit(e) {
   // cas 1 : changement de la séance du jour
   if (ligne === LIGNE_TITRE_SEANCE && colonne === COLONNE_DEBUT_STANDARD) {
     const classeur = feuilleSeance.getParent();
-    const feuilleProgramme = classeur.getSheetByName('Programme');
-    const feuilleListe = classeur.getSheetByName('Liste Exercices');
+    const feuilleProgramme = classeur.getSheetByName(SHEET_PROGRAM);
+    const feuilleListe = classeur.getSheetByName(SHEET_EXERCISE_LIST);
     colorierSeance(feuilleSeance);
     genererTableauSeance(feuilleSeance, feuilleProgramme, feuilleListe);
     return;
@@ -35,7 +35,7 @@ function onEdit(e) {
     const nomExercice = cellule.getValue();
     if (nomExercice) {
       const classeur = feuilleSeance.getParent();
-      const feuilleListe = classeur.getSheetByName('Liste Exercices');
+      const feuilleListe = classeur.getSheetByName(SHEET_EXERCISE_LIST);
       const exercicesListeComplete = obtenirListeExercicesComplete(feuilleListe);
       regenererLigneDepuisListe(feuilleSeance, ligne, nomExercice, feuilleListe, exercicesListeComplete);
     }

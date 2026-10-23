@@ -9,7 +9,6 @@ const PALETTE_COULEURS_JOURS = {
   'Epaules/Biceps/Triceps': { fond: '#d9695f', clair: '#f6d5d1' },
   'Bonus':                  { fond: '#666666', clair: '#e0e0e0' }
 };
-//  const NB_SEANCES = Object.keys(PALETTE_COULEURS_JOURS).length;
 
 const COLONNE_DEBUT_STANDARD = 1;
 const COLONNES_REPETITIONS_EXERCICES = [3, 5, 7, 9];

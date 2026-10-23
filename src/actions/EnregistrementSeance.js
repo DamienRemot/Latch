@@ -1,7 +1,7 @@
 function enregistrerSeance() {
   const classeur = SpreadsheetApp.getActiveSpreadsheet();
-  const feuilleSeance = classeur.getSheetByName('Séance');
-  const feuilleListe = classeur.getSheetByName('Liste Exercices');
+  const feuilleSeance = classeur.getSheetByName(SHEET_WORKOUT);
+  const feuilleListe = classeur.getSheetByName(SHEET_EXERCISE_LIST);
 
   const derniereLigneSeance = feuilleSeance.getLastRow();
   const derniereLigneListe = feuilleListe.getLastRow();

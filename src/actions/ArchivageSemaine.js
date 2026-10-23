@@ -69,11 +69,8 @@ function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
   // recherche les feuilles qui matchent le pattern "Semaine n", et les tri avec leur numéro
   const feuillesSemaineAvecNumero = classeur
     .getSheets()
-    .filter(f => /^Semaine \d+$/.test(f.getName()))
-    .map(f => ({
-      feuille: f,
-      numero: parseInt(f.getName().replace('Semaine ', ''), 10)
-    }))
+    .map(f => ({ feuille: f, numero: parseWeekNumber(f.getName()) }))
+    .filter(w => w.numero !== null)
     .sort((a, b) => b.numero - a.numero);
 
   // lève une erreur s'il n'y a pas de feuille "Semaine n"
@@ -108,6 +105,12 @@ function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
 
   let numeroCourant = dernierNumero;
   let debutCourant = new Date(dateDebut);
+
+  // garde-fou si la date du jour précède la dernière semaine existante
+  if (dateJour.getTime() < dateDebut.getTime()) {
+    throw new Error('Today is before the start of the latest week sheet.');
+  }
+
   while (true) {
     // incrémente les numéros et les dates
     numeroCourant++;
@@ -117,9 +120,8 @@ function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
     nouveauFin.setDate(nouveauFin.getDate() + 6);
 
     // génère la nouvelle feuille "Semaine n"
-    const indexInsertion = 3;
     const nouvelleFeuilleSemaine = classeur
-      .insertSheet('Semaine ' + numeroCourant, indexInsertion);
+      .insertSheet(weekSheetName(numeroCourant), WEEK_SHEETS_START_INDEX);
 
     nouvelleFeuilleSemaine
       .getRange(LIGNE_TITRE_SEMAINE, COLONNE_DEBUT_STANDARD)
