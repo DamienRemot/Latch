@@ -55,8 +55,8 @@ function archiveWorkoutToHistory(workoutSheet) {
   sourceRange.copyTo(destinationRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
 
   // color the table according to the day and format its content
-  colorierUnHistorique(historySheet, titleRow, workoutName);
-  mettreEnFormeUnHistorique(historySheet, titleRow, tableRowCount);
+  colorHistoryTable(historySheet, titleRow, workoutName);
+  formatHistoryTable(historySheet, titleRow, tableRowCount);
 }
 
 
@@ -136,7 +136,7 @@ function getOrCreateHistorySheetForDate(spreadsheet, targetDate) {
       .setValue(newEndDate);
 
     // format the new sheet
-    mettreEnFormeNouvelleFeuilleSemaine(newHistorySheet);
+    formatNewHistorySheet(newHistorySheet);
 
     // if the target date is inside this new week then return it
     if (targetDate.getTime() >= newStartDate.getTime() && targetDate.getTime() <= newEndDate.getTime()) {

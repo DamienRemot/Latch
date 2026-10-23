@@ -39,7 +39,7 @@ function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet) {
   // load the names of the known exercises (used for lookups)
   const exerciseListNames = getExerciseListNames(exerciseListSheet);
 
-  colorierSeance(workoutSheet);
+  colorWorkoutSheet(workoutSheet);
 
   // write one row per exercise
   workoutExerciseNames.forEach((exerciseName, i) => {
@@ -74,5 +74,5 @@ function regenerateRowFromExerciseList(workoutSheet, exerciseListSheet, workoutR
   const repsAndWeightRange = workoutSheet
     .getRange(workoutRow, EXERCISE_REPS_COLS[0], 1, REPS_AND_WEIGHT_COL_COUNT);
 
-  styliserRappelsSeance(repsAndWeightRange);
+  styleWorkoutReminders(repsAndWeightRange);
 }

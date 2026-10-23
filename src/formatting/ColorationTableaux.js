@@ -1,63 +1,63 @@
 /**
- * Colorie chaque ligne de la feuille "Programme" avec la couleur claire
- * du jour correspondant, définie dans PALETTE_COULEURS_JOURS (fichier Couleurs).
+ * Colors each row of the program sheet with the light color of the matching
+ * day, defined in DAY_COLOR_PALETTE.
  */
-function colorierProgramme(programSheet) {
-  // récupère le nombre de séances et arrète la fonction si ce nombre est nul
-  const nbSeances = programSheet.getLastRow() - 1
-  if (nbSeances < 1) return;
+function colorProgramSheet(programSheet) {
+  // count the workouts and stop if there are none
+  const workoutCount = programSheet.getLastRow() - PROGRAM_HEADER_ROW;
+  if (workoutCount < 1) return;
 
-  // récupère la liste des jours/séances
-  const joursListe = programSheet
-    .getRange(PROGRAM_FIRST_WORKOUT_ROW, STANDARD_START_COL, nbSeances, 1)
+  // read the list of days/workouts
+  const workoutNames = programSheet
+    .getRange(PROGRAM_FIRST_WORKOUT_ROW, STANDARD_START_COL, workoutCount, 1)
     .getValues();
 
-  // colorie le tableau selon PALETTE_COULEURS_JOURS
-  joursListe.forEach((ligneJour, i) => {
-    const couleurs = DAY_COLOR_PALETTE[ligneJour[0]];
-    if (!couleurs) return; 
+  // color each row according to DAY_COLOR_PALETTE
+  workoutNames.forEach((row, i) => {
+    const colors = DAY_COLOR_PALETTE[row[0]];
+    if (!colors) return;
 
-    const numeroLigne = PROGRAM_FIRST_WORKOUT_ROW + i;
+    const rowNumber = PROGRAM_FIRST_WORKOUT_ROW + i;
     programSheet
-      .getRange(numeroLigne, STANDARD_START_COL, 1, PROGRAM_COL_COUNT)
-      .setBackground(couleurs.light);
+      .getRange(rowNumber, STANDARD_START_COL, 1, PROGRAM_COL_COUNT)
+      .setBackground(colors.light);
   });
 }
 
-/**
- * Colorie le fond du sélecteur de jour sur la feuille "Séance"
- * avec la couleur claire du jour actuellement sélectionné ainsi que 
- * l'en-tête du tableau sur la feuille "Séance" avec la couleur vive 
- * de ce même jour
- */
-function colorierSeance(workoutSheet) {
-  // récupère le jour affiché sur le sélecteur et la couleur correspondante
-  const celluleNomSeance = workoutSheet
-    .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL);
-  const nomSeance = celluleNomSeance.getValue();
-  const couleurs = DAY_COLOR_PALETTE[nomSeance];
-  if (!couleurs) return;
 
-  // colorie le tableau
-  celluleNomSeance
-    .setBackground(couleurs.light);
+/**
+ * Colors the day selector of the workout sheet with the light color of the
+ * currently selected day, and the table header with the strong color of the
+ * same day.
+ */
+function colorWorkoutSheet(workoutSheet) {
+  // read the day shown in the selector and its colors
+  const workoutNameCell = workoutSheet
+    .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL);
+  const workoutName = workoutNameCell.getValue();
+  const colors = DAY_COLOR_PALETTE[workoutName];
+  if (!colors) return;
+
+  // color the selector and the table header
+  workoutNameCell
+    .setBackground(colors.light);
   workoutSheet
     .getRange(WORKOUT_HEADER_ROW, STANDARD_START_COL, 1, STANDARD_COL_COUNT)
-    .setBackground(couleurs.background);
+    .setBackground(colors.background);
 }
 
-  
+
 /**
- * Colorie la ligne de titre sur "Semaine n" : la cellule de titre en couleur
- * vive du jour, et les 4 cellules de stats en couleur claire du jour.
+ * Colors the title row of a history table: the title cell with the strong
+ * color of the day, and the 4 stat cells with its light color.
  */
-function colorierUnHistorique(feuilleSemaine, ligneTitre, nomSeance) {
-  const couleurs = DAY_COLOR_PALETTE[nomSeance];
-  if (!couleurs) return;
-  feuilleSemaine
-    .getRange(ligneTitre, STANDARD_START_COL)
-    .setBackground(couleurs.background);
-  feuilleSemaine
-    .getRange(ligneTitre, STANDARD_START_COL + 1, 1, 4)
-    .setBackground(couleurs.light);
+function colorHistoryTable(historySheet, titleRow, workoutName) {
+  const colors = DAY_COLOR_PALETTE[workoutName];
+  if (!colors) return;
+  historySheet
+    .getRange(titleRow, STANDARD_START_COL)
+    .setBackground(colors.background);
+  historySheet
+    .getRange(titleRow, STANDARD_START_COL + 1, 1, 4)
+    .setBackground(colors.light);
 }

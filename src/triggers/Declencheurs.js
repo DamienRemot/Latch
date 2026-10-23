@@ -8,8 +8,8 @@ function onOpen() {
   const workoutSheet = spreadsheet.getSheetByName(WORKOUT_SHEET_NAME );
   const programSheet = spreadsheet.getSheetByName(PROGRAM_SHEET_NAME );
 
-  colorierProgramme(programSheet);
-  colorierSeance(workoutSheet);
+  colorProgramSheet(programSheet);
+  colorWorkoutSheet(workoutSheet);
 }
 
 function onEdit(e) {
@@ -25,7 +25,7 @@ function onEdit(e) {
     const spreadsheet = workoutSheet.getParent();
     const programSheet = spreadsheet.getSheetByName(PROGRAM_SHEET_NAME );
     const exerciseListSheet = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME );
-    colorierSeance(workoutSheet);
+    colorWorkoutSheet(workoutSheet);
     generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet);
     return;
   }
@@ -48,6 +48,6 @@ function onEdit(e) {
     && colonne >= STANDARD_START_COL + 1 
     && colonne <= STANDARD_START_COL + STANDARD_COL_COUNT - 1
   ) {
-    retirerStyleRappelsSeance(cellule)
+    removeWorkoutReminderStyle(cellule)
   }
 }

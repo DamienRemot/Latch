@@ -50,14 +50,14 @@ function saveWorkout() {
   // format the rows added to the exercise list, if any
   const newLastExerciseListRow = exerciseListSheet.getLastRow();
   if (newLastExerciseListRow > lastExerciseListRow) {
-    mettreEnFormeListeExercice(exerciseListSheet, lastExerciseListRow, newLastExerciseListRow);
+    formatExerciseList(exerciseListSheet, lastExerciseListRow, newLastExerciseListRow);
   }
 
   // restyle the workout rows as grey/italic reminders of the values just saved
   const workoutExerciseCount = lastWorkoutRow - WORKOUT_FIRST_EXERCISE_ROW + 1;
   const repsAndWeightRange = workoutSheet
     .getRange(WORKOUT_FIRST_EXERCISE_ROW, EXERCISE_REPS_COLS[0], workoutExerciseCount, REPS_AND_WEIGHT_COL_COUNT);
-  styliserRappelsSeance(repsAndWeightRange);
+  styleWorkoutReminders(repsAndWeightRange);
 
   // archive the workout table in the history
   archiveWorkoutToHistory(workoutSheet);
