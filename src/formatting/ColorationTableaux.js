@@ -2,13 +2,13 @@
  * Colorie chaque ligne de la feuille "Programme" avec la couleur claire
  * du jour correspondant, définie dans PALETTE_COULEURS_JOURS (fichier Couleurs).
  */
-function colorierProgramme(feuilleProgramme) {
+function colorierProgramme(programSheet) {
   // récupère le nombre de séances et arrète la fonction si ce nombre est nul
-  const nbSeances = feuilleProgramme.getLastRow() - 1
+  const nbSeances = programSheet.getLastRow() - 1
   if (nbSeances < 1) return;
 
   // récupère la liste des jours/séances
-  const joursListe = feuilleProgramme
+  const joursListe = programSheet
     .getRange(PROGRAM_FIRST_WORKOUT_ROW, STANDARD_START_COL, nbSeances, 1)
     .getValues();
 
@@ -18,7 +18,7 @@ function colorierProgramme(feuilleProgramme) {
     if (!couleurs) return; 
 
     const numeroLigne = PROGRAM_FIRST_WORKOUT_ROW + i;
-    feuilleProgramme
+    programSheet
       .getRange(numeroLigne, STANDARD_START_COL, 1, PROGRAM_COL_COUNT)
       .setBackground(couleurs.light);
   });

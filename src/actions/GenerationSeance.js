@@ -1,84 +1,78 @@
 /**
- * Génère le tableau de la feuille "Séance" pour le jour donné et efface l'ancien tableau (lignes 4+)
- * pour le remplacer par une ligne par exercice du Programme, pré-remplie depuis "Liste Exercices"
+ * Generates the table of the workout sheet for the given day: clears the previous
+ * table and replaces it with one row per exercise of the program, pre-filled
+ * from the exercise list.
  */
-function genererTableauSeance(workoutSheet, feuilleProgramme, exerciseListSheet) {
-  // recherche de la ligne du jour dans "Programme"
-  const nomSeance = workoutSheet
+function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet) {
+  // find the row of today's workout in the program sheet
+  const workoutName = workoutSheet
     .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL)
-    .getValue()
-  const derniereLigneProgramme = feuilleProgramme.getLastRow();
-  const nomsSeance = feuilleProgramme
-    .getRange(PROGRAM_FIRST_WORKOUT_ROW, STANDARD_START_COL, derniereLigneProgramme - 1, 1)
-    .getValues()
-    .map(r => r[0]);
-  const indexSeance = nomsSeance.indexOf(nomSeance);
-  const ligneSeanceDansProgramme = PROGRAM_FIRST_WORKOUT_ROW + indexSeance;
-
-  // récupération des exercices correspondants
-  const exercicesTexte = feuilleProgramme
-    .getRange(ligneSeanceDansProgramme, STANDARD_START_COL + 1)
     .getValue();
-  const listeExercicesSeance = exercicesTexte
-    .split(', ')
-    .filter(e => e !== '');
+  const lastProgramRow = programSheet.getLastRow();
+  const programWorkoutNames = programSheet
+    .getRange(PROGRAM_FIRST_WORKOUT_ROW, STANDARD_START_COL, lastProgramRow - 1, 1)
+    .getValues()
+    .map(row => row[0]);
+  const workoutIndexInProgram = programWorkoutNames.indexOf(workoutName);
+  if (workoutIndexInProgram === -1) {
+    throw new Error('Workout "' + workoutName + '" not found in the program sheet.');
+  }
+  const workoutRowInProgram = PROGRAM_FIRST_WORKOUT_ROW + workoutIndexInProgram;
 
-  // efface l'ancien tableau (lignes 4 à la dernière ligne utilisée, colonnes A à N)
-  const derniereLigneSeance = workoutSheet.getLastRow();
-  const nbExercicesSeance = derniereLigneSeance - WORKOUT_FIRST_EXERCISE_ROW + 1
-  if (derniereLigneSeance >= WORKOUT_FIRST_EXERCISE_ROW) {
+  // read the exercises of this workout
+  const exercisesText = programSheet
+    .getRange(workoutRowInProgram, STANDARD_START_COL + 1)
+    .getValue();
+  const workoutExerciseNames = exercisesText
+    .split(', ')
+    .filter(name => name !== '');
+
+  // clear the previous table (from the first exercise row to the last used row)
+  const lastWorkoutRow = workoutSheet.getLastRow();
+  const workoutExerciseCount = lastWorkoutRow - WORKOUT_FIRST_EXERCISE_ROW + 1;
+  if (lastWorkoutRow >= WORKOUT_FIRST_EXERCISE_ROW) {
     workoutSheet
-      .getRange(WORKOUT_FIRST_EXERCISE_ROW, STANDARD_START_COL, nbExercicesSeance, STANDARD_COL_COUNT)
+      .getRange(WORKOUT_FIRST_EXERCISE_ROW, STANDARD_START_COL, workoutExerciseCount, STANDARD_COL_COUNT)
       .clearContent();
   }
   
-  // charge la liste des exercices connus dans "Liste Exercices" (pour la recherche)
-  const listeExercicesComplete = obtenirListeExercicesComplete(exerciseListSheet)
+  // load the names of the known exercises (used for lookups)
+  const exerciseListNames = getExerciseListNames(exerciseListSheet);
 
   colorierSeance(workoutSheet);
 
-  // écrit une ligne par exercice
-  listeExercicesSeance.forEach((nomExercice, i) => {
-    const ligneExerciceSeance = WORKOUT_FIRST_EXERCISE_ROW + i;
-
-    workoutSheet.getRange(ligneExerciceSeance, 1).setValue(nomExercice);    
-    regenererLigneDepuisListe(workoutSheet, ligneExerciceSeance, nomExercice, exerciseListSheet, listeExercicesComplete);
+  // write one row per exercise
+  workoutExerciseNames.forEach((exerciseName, i) => {
+    const workoutRow = WORKOUT_FIRST_EXERCISE_ROW + i;
+    workoutSheet.getRange(workoutRow, STANDARD_START_COL).setValue(exerciseName);
+    regenerateRowFromExerciseList(workoutSheet, exerciseListSheet, workoutRow, exerciseName, exerciseListNames);
   });
 }
 
-function obtenirListeExercicesComplete(exerciseListSheet) {
-  const derniereLigneListe = exerciseListSheet.getLastRow();
-  const exercicesListeComplete = exerciseListSheet
-    .getRange(EXERCISE_LIST_FIRST_ROW, 1, Math.max(derniereLigneListe - EXERCISE_LIST_FIRST_ROW + 1, 1), 1)
-    .getValues()
-    .map(r => r[0]);
-  return exercicesListeComplete
-}
 
 /**
- * Régénère toute une ligne (Unité, Reps/Charge, Repos, Commentaires) d'un exercice
- * donné depuis "Liste Exercices", et la remet en gris/italique.
- * Appelée par onEdit quand l'exercice (colonne A) change sur une ligne individuelle.
+ * Regenerates a whole exercise row (unit, reps/weight, rest, comments) from the
+ * exercise list, and restyles it as grey/italic reminders.
+ * Called by onEdit when the exercise (first column) changes on a single row.
  */
-function regenererLigneDepuisListe(workoutSheet, ligneExerciceSeance, nomExercice, exerciseListSheet, exercicesListe) {
-
-  const indexExistant = exercicesListe.indexOf(nomExercice);
-  if (indexExistant === -1) {
+function regenerateRowFromExerciseList(workoutSheet, exerciseListSheet, workoutRow, exerciseName, exerciseListNames) {
+  const indexInExerciseList = exerciseListNames.indexOf(exerciseName);
+  if (indexInExerciseList === -1) {
     return;
   }
 
-  const ligneExerciceListe = EXERCISE_LIST_FIRST_ROW + indexExistant;
+  const exerciseRowInList = EXERCISE_LIST_FIRST_ROW + indexInExerciseList;
 
-  const donneesHistorique = exerciseListSheet
-    .getRange(ligneExerciceListe, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1)
+  const storedData = exerciseListSheet
+    .getRange(exerciseRowInList, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1)
     .getValues();
 
-  const plageExerciceDonnees = workoutSheet
-    .getRange(ligneExerciceSeance, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1);
-  plageExerciceDonnees.setValues(donneesHistorique);
+  const dataRange = workoutSheet
+    .getRange(workoutRow, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1);
+  dataRange.setValues(storedData);
 
-  const plageExerciceRepsEtCharges = workoutSheet
-    .getRange(ligneExerciceSeance, EXERCISE_REPS_COLS[0], 1, REPS_AND_WEIGHT_COL_COUNT);
+  const repsAndWeightRange = workoutSheet
+    .getRange(workoutRow, EXERCISE_REPS_COLS[0], 1, REPS_AND_WEIGHT_COL_COUNT);
 
-  styliserRappelsSeance(plageExerciceRepsEtCharges);
+  styliserRappelsSeance(repsAndWeightRange);
 }
