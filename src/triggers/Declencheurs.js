@@ -4,17 +4,17 @@ function onOpen() {
     .addItem('Enregistrer la séance du jour', 'enregistrerSeance')
     .addToUi();
 
-  const classeur = SpreadsheetApp.getActiveSpreadsheet();
-  const feuilleSeance = classeur.getSheetByName(SHEET_WORKOUT);
-  const feuilleProgramme = classeur.getSheetByName(SHEET_PROGRAM);
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const workoutSheet = spreadsheet.getSheetByName(WORKOUT_SHEET_NAME );
+  const feuilleProgramme = spreadsheet.getSheetByName(PROGRAM_SHEET_NAME );
 
   colorierProgramme(feuilleProgramme);
-  colorierSeance(feuilleSeance);
+  colorierSeance(workoutSheet);
 }
 
 function onEdit(e) {
-  const feuilleSeance = e.source.getActiveSheet();
-  if (feuilleSeance.getName() !== SHEET_WORKOUT) return;
+  const workoutSheet = e.source.getActiveSheet();
+  if (workoutSheet.getName() !== WORKOUT_SHEET_NAME ) return;
 
   const cellule = e.range;
   const colonne = cellule.getColumn();
@@ -22,11 +22,11 @@ function onEdit(e) {
 
   // cas 1 : changement de la séance du jour
   if (ligne === WORKOUT_TITLE_ROW && colonne === STANDARD_START_COL) {
-    const classeur = feuilleSeance.getParent();
-    const feuilleProgramme = classeur.getSheetByName(SHEET_PROGRAM);
-    const feuilleListe = classeur.getSheetByName(SHEET_EXERCISE_LIST);
-    colorierSeance(feuilleSeance);
-    genererTableauSeance(feuilleSeance, feuilleProgramme, feuilleListe);
+    const spreadsheet = workoutSheet.getParent();
+    const feuilleProgramme = spreadsheet.getSheetByName(PROGRAM_SHEET_NAME );
+    const feuilleListe = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME );
+    colorierSeance(workoutSheet);
+    genererTableauSeance(workoutSheet, feuilleProgramme, feuilleListe);
     return;
   }
 
@@ -34,10 +34,10 @@ function onEdit(e) {
   if (ligne >= WORKOUT_FIRST_EXERCISE_ROW && colonne === STANDARD_START_COL) {
     const nomExercice = cellule.getValue();
     if (nomExercice) {
-      const classeur = feuilleSeance.getParent();
-      const feuilleListe = classeur.getSheetByName(SHEET_EXERCISE_LIST);
+      const spreadsheet = workoutSheet.getParent();
+      const feuilleListe = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME );
       const exercicesListeComplete = obtenirListeExercicesComplete(feuilleListe);
-      regenererLigneDepuisListe(feuilleSeance, ligne, nomExercice, feuilleListe, exercicesListeComplete);
+      regenererLigneDepuisListe(workoutSheet, ligne, nomExercice, feuilleListe, exercicesListeComplete);
     }
     return;
   }

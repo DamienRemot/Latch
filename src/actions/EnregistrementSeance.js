@@ -1,9 +1,9 @@
 function enregistrerSeance() {
-  const classeur = SpreadsheetApp.getActiveSpreadsheet();
-  const feuilleSeance = classeur.getSheetByName(SHEET_WORKOUT);
-  const feuilleListe = classeur.getSheetByName(SHEET_EXERCISE_LIST);
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const workoutSheet = spreadsheet.getSheetByName(WORKOUT_SHEET_NAME );
+  const feuilleListe = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME );
 
-  const derniereLigneSeance = feuilleSeance.getLastRow();
+  const derniereLigneSeance = workoutSheet.getLastRow();
   const derniereLigneListe = feuilleListe.getLastRow();
 
   // liste des exercices déjà enregistrés dans "Liste Exercices"
@@ -14,13 +14,13 @@ function enregistrerSeance() {
 
   // parcourt chaque ligne d'exercice de la séance du jour
   for (let ligneExerciceSeance = WORKOUT_FIRST_EXERCISE_ROW; ligneExerciceSeance <= derniereLigneSeance; ligneExerciceSeance++) {
-    const nomExercice = feuilleSeance
+    const nomExercice = workoutSheet
       .getRange(ligneExerciceSeance, STANDARD_START_COL)
       .getValue(); 
     if (!nomExercice) continue;
 
     // récupère les nouvelles données de l'exercice (unité, séries, repos, commentaires)
-    const nouvelleDonneesExercice = feuilleSeance
+    const nouvelleDonneesExercice = workoutSheet
       .getRange(ligneExerciceSeance, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1)
       .getValues()[0];
 
@@ -52,15 +52,15 @@ function enregistrerSeance() {
 
   // remet la ligne de séance en gris/italique avec les valeurs fraîchement enregistrées
   const nbExercicesSeance = derniereLigneSeance - WORKOUT_FIRST_EXERCISE_ROW + 1
-  const plageRepsEtCharges = feuilleSeance
+  const plageRepsEtCharges = workoutSheet
     .getRange(WORKOUT_FIRST_EXERCISE_ROW, EXERCISE_REPS_COLS[0], nbExercicesSeance, REPS_AND_WEIGHT_COL_COUNT)
   styliserRappelsSeance(plageRepsEtCharges)
 
   // archive le tableau de la séance dans l'historique hebdomadaire
-  archiverSeanceDansSemaine(feuilleSeance);
+  archiveWorkoutToHistory(workoutSheet);
 
   // efface le temps précédement renseigné
-  feuilleSeance
+  workoutSheet
     .getRange(WORKOUT_TITLE_ROW, WORKOUT_TIME_VALUE_COL)
     .clearContent();
 }

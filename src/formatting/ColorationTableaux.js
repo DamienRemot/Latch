@@ -30,9 +30,9 @@ function colorierProgramme(feuilleProgramme) {
  * l'en-tête du tableau sur la feuille "Séance" avec la couleur vive 
  * de ce même jour
  */
-function colorierSeance(feuilleSeance) {
+function colorierSeance(workoutSheet) {
   // récupère le jour affiché sur le sélecteur et la couleur correspondante
-  const celluleNomSeance = feuilleSeance
+  const celluleNomSeance = workoutSheet
     .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL);
   const nomSeance = celluleNomSeance.getValue();
   const couleurs = DAY_COLOR_PALETTE[nomSeance];
@@ -41,7 +41,7 @@ function colorierSeance(feuilleSeance) {
   // colorie le tableau
   celluleNomSeance
     .setBackground(couleurs.light);
-  feuilleSeance
+  workoutSheet
     .getRange(WORKOUT_HEADER_ROW, STANDARD_START_COL, 1, STANDARD_COL_COUNT)
     .setBackground(couleurs.background);
 }

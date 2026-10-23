@@ -1,149 +1,148 @@
 /**
- * Archive le tableau de la feuille "Séance" vers la bonne feuille "Semaine n",
- * en l'empilant à la suite des tableaux déjà présents.
+ * Archives the table of the workout sheet into the right history sheet
+ * stacking it below the tables already there.
  */
-function archiverSeanceDansSemaine(feuilleSeance) {
-  const classeur = feuilleSeance.getParent();
-  const aujourdhui = new Date();
-  aujourdhui.setHours(0, 0, 0, 0);
+function archiveWorkoutToHistory(workoutSheet) {
+  const spreadsheet = workoutSheet.getParent();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-  // recherche de la feuille de sauvegarde des historiques de séances
-  const resultatSemaine = obtenirOuCreerFeuilleSemaine(classeur, aujourdhui);
-  const feuilleSemaine = resultatSemaine.feuille;
+  // count the exercise rows of the workout
+  const exerciseRowCount = workoutSheet.getLastRow() - WORKOUT_FIRST_EXERCISE_ROW + 1;
+  if (exerciseRowCount <= 0) return;
+  const tableRowCount = 1 + exerciseRowCount;
 
-  // recherche de la prochaine ligne sur laquelle coller le nouvel historique
-  const ligneTitre = feuilleSemaine.getLastRow() + HISTORY_TABLE_GAP_ROW_COUNT + 1;
+  // find the history sheet where this workout must be archived
+  const historyResult = getOrCreateHistorySheetForDate(spreadsheet, today);
+  const historySheet = historyResult.sheet;
 
-  // recherche du nombre d'exercice dans la séance
-  const nbLignesExercices = feuilleSeance.getLastRow() - WORKOUT_FIRST_EXERCISE_ROW + 1;
-  if (nbLignesExercices <= 0) return;
-  const nbLignesTableau = 1 + nbLignesExercices;
+  // find the next free row for the new history table
+  const titleRow = historySheet.getLastRow() + HISTORY_TABLE_GAP_ROW_COUNT + 1;
 
-  // recherche du jour et de la séance associée
-  const nomSeance = feuilleSeance
+  // read the workout name (day and session)
+  const workoutName = workoutSheet
     .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL)
-    .getValue()
+    .getValue();
 
-  // recherche du temps total de la séance
-  const tempsTotalValeur = feuilleSeance
+  // read the total time of the workout
+  const totalTime = workoutSheet
     .getRange(WORKOUT_TITLE_ROW, WORKOUT_TIME_VALUE_COL)
     .getDisplayValue();
 
-  // écriture du titre et des stats du nouvel historique 
-  feuilleSemaine
-    .getRange(ligneTitre, STANDARD_START_COL)
-    .setValue(nomSeance);
-  feuilleSemaine
-    .getRange(ligneTitre, STANDARD_START_COL + 1)
+  // write the title and stats of the new history table
+  historySheet
+    .getRange(titleRow, STANDARD_START_COL)
+    .setValue(workoutName);
+  historySheet
+    .getRange(titleRow, STANDARD_START_COL + 1)
     .setValue('Temps total');
-  feuilleSemaine
-    .getRange(ligneTitre, STANDARD_START_COL + 2)
-    .setValue(tempsTotalValeur);
-  feuilleSemaine
-    .getRange(ligneTitre, STANDARD_START_COL + 3)
+  historySheet
+    .getRange(titleRow, STANDARD_START_COL + 2)
+    .setValue(totalTime);
+  historySheet
+    .getRange(titleRow, STANDARD_START_COL + 3)
     .setValue('Faite le');
-  feuilleSemaine
-    .getRange(ligneTitre, STANDARD_START_COL + 4)
-    .setValue(aujourdhui);
-  
-  // écriture du ontenu du nouvel historique
-  const plageSourceFormat = feuilleSeance
-    .getRange(WORKOUT_HEADER_ROW, 1, nbLignesTableau, STANDARD_COL_COUNT);
-  const plageDestinationFormat = feuilleSemaine
-    .getRange(ligneTitre + 1, STANDARD_START_COL, nbLignesTableau, STANDARD_COL_COUNT);
-  plageSourceFormat.copyTo(plageDestinationFormat, SpreadsheetApp.CopyPasteType.PASTE_VALUES, false);
-  plageSourceFormat.copyTo(plageDestinationFormat, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  historySheet
+    .getRange(titleRow, STANDARD_START_COL + 4)
+    .setValue(today);
 
-  // coloration du tableau selon le jour et mise en forme de son contenu
-  colorierUnHistorique(feuilleSemaine, ligneTitre, nomSeance);
-  mettreEnFormeUnHistorique(feuilleSemaine, ligneTitre, nbLignesTableau);
+  // copy the content (values and format) of the workout table
+  const sourceRange = workoutSheet
+    .getRange(WORKOUT_HEADER_ROW, 1, tableRowCount, STANDARD_COL_COUNT);
+  const destinationRange = historySheet
+    .getRange(titleRow + 1, STANDARD_START_COL, tableRowCount, STANDARD_COL_COUNT);
+  sourceRange.copyTo(destinationRange, SpreadsheetApp.CopyPasteType.PASTE_VALUES, false);
+  sourceRange.copyTo(destinationRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+
+  // color the table according to the day and format its content
+  colorierUnHistorique(historySheet, titleRow, workoutName);
+  mettreEnFormeUnHistorique(historySheet, titleRow, tableRowCount);
 }
 
 
 /**
- * Trouve la dernière feuille "Semaine n" existante et vérifie si la date du jour
- * tombe dedans. Si non, crée les feuilles "Semaine n+1", "Semaine n+2", ... jusqu'à couvrir la date du jour. 
- * Renvoie { feuille, numero }.
+ * Finds the latest existing history sheet and checks whether the target date
+ * falls inside it. If not, creates (empty) intermediate history sheets until the
+ * target date is covered. Returns { sheet, number }.
  */
-function obtenirOuCreerFeuilleSemaine(classeur, dateJour) {
-  // recherche les feuilles qui matchent le pattern "Semaine n", et les tri avec leur numéro
-  const feuillesSemaineAvecNumero = classeur
+function getOrCreateHistorySheetForDate(spreadsheet, targetDate) {
+  // find the sheets matching the pattern provided by the history prefix, sorted by number (latest first)
+  const historyEntries = spreadsheet
     .getSheets()
-    .map(f => ({ feuille: f, numero: parseHistoryNumber(f.getName()) }))
-    .filter(w => w.numero !== null)
-    .sort((a, b) => b.numero - a.numero);
+    .map(sheet => ({ sheet: sheet, number: parseHistoryNumber(sheet.getName()) }))
+    .filter(entry => entry.number !== null)
+    .sort((a, b) => b.number - a.number);
 
-  // lève une erreur s'il n'y a pas de feuille "Semaine n"
-  if (feuillesSemaineAvecNumero.length === 0) {
-    throw new Error('Aucune feuille "Semaine n" trouvée. Crée au moins "Semaine 1" avec son intervalle de dates.');
+  // fail if there is no history sheet at all
+  if (historyEntries.length === 0) {
+    throw new Error('No history sheet has been found. Create at least a first history sheet, providing a date range.');
   }
 
-  // récupère la semaine la plus récente dans l'historique
-  const derniereFeuilleSemaine = feuillesSemaineAvecNumero[0].feuille;
-  const dernierNumero = feuillesSemaineAvecNumero[0].numero;
+  // read latest history sheet
+  const lastHistorySheet = historyEntries[0].sheet;
+  const lastHistoryNumber = historyEntries[0].number;
 
-  // defini la date de début de semaine
-  const dateDebut = new Date(
-    derniereFeuilleSemaine
+  // read start date of the latest history sheet
+  const startDate = new Date(
+    lastHistorySheet
       .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL)
       .getValue()
   );
-  dateDebut.setHours(0, 0, 0, 0);
+  startDate.setHours(0, 0, 0, 0);
 
-  // defini la date de fin de semaine
-  const dateFin = new Date(
-    derniereFeuilleSemaine
+  // read end date of the latest history sheet
+  const endDate = new Date(
+    lastHistorySheet
       .getRange(HISTORY_TITLE_ROW, HISTORY_END_DATE_COL)
       .getValue()
   );
-  dateFin.setHours(0, 0, 0, 0);
+  endDate.setHours(0, 0, 0, 0);
 
-  // vérification si la date du jour est comprise dans la semaine considérée
-  if (dateJour.getTime() >= dateDebut.getTime() && dateJour.getTime() <= dateFin.getTime()) {
-    return feuillesSemaineAvecNumero[0];
+  // if the target date is inside the latest week, then nothing to create
+  if (targetDate.getTime() >= startDate.getTime() && targetDate.getTime() <= endDate.getTime()) {
+    return historyEntries[0];
   }
 
-  let numeroCourant = dernierNumero;
-  let debutCourant = new Date(dateDebut);
-
-  // garde-fou si la date du jour précède la dernière semaine existante
-  if (dateJour.getTime() < dateDebut.getTime()) {
+  // raise an error if the target date is before the latest existing week
+  if (targetDate.getTime() < startDate.getTime()) {
     throw new Error('Today is before the start of the latest history sheet.');
   }
 
+  let currentHistoryNumber = lastHistoryNumber;
+  let currentStartDate = new Date(startDate);
   while (true) {
-    // incrémente les numéros et les dates
-    numeroCourant++;
-    const nouveauDebut = new Date(debutCourant);
-    nouveauDebut.setDate(nouveauDebut.getDate() + 7);
-    const nouveauFin = new Date(nouveauDebut);
-    nouveauFin.setDate(nouveauFin.getDate() + 6);
+    // move on to the next week
+    currentHistoryNumber++;
+    const newStartDate = new Date(currentStartDate);
+    newStartDate.setDate(newStartDate.getDate() + 7);
+    const newEndDate = new Date(newStartDate);
+    newEndDate.setDate(newEndDate.getDate() + 6);
 
-    // génère la nouvelle feuille "Semaine n"
-    const nouvelleFeuilleSemaine = classeur
-      .insertSheet(historySheetName(numeroCourant), HISTORY_SHEETS_START_INDEX);
+    // create the new history sheet
+    const newHistorySheet = spreadsheet
+      .insertSheet(historySheetName(currentHistoryNumber), HISTORY_SHEET_START_INDEX);
 
-    nouvelleFeuilleSemaine
+    newHistorySheet
       .getRange(HISTORY_TITLE_ROW, STANDARD_START_COL)
       .setValue('Semaine du');
-    nouvelleFeuilleSemaine
+    newHistorySheet
       .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL)
-      .setValue(nouveauDebut);
-    nouvelleFeuilleSemaine
+      .setValue(newStartDate);
+    newHistorySheet
       .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL + 1)
       .setValue('au');
-    nouvelleFeuilleSemaine
+    newHistorySheet
       .getRange(HISTORY_TITLE_ROW, HISTORY_END_DATE_COL)
-      .setValue(nouveauFin);
+      .setValue(newEndDate);
 
-    // mise en forme de la nouvelle feuille
-    mettreEnFormeNouvelleFeuilleSemaine(nouvelleFeuilleSemaine);
+    // format the new sheet
+    mettreEnFormeNouvelleFeuilleSemaine(newHistorySheet);
 
-    // vérification si la date du jour est comprise dans la semaine considérée
-    if (dateJour.getTime() >= nouveauDebut.getTime() && dateJour.getTime() <= nouveauFin.getTime()) {
-      return { feuille: nouvelleFeuilleSemaine, numero: numeroCourant };
+    // if the target date is inside this new week then return it
+    if (targetDate.getTime() >= newStartDate.getTime() && targetDate.getTime() <= newEndDate.getTime()) {
+      return { sheet: newHistorySheet, number: currentHistoryNumber };
     }
 
-    debutCourant = nouveauDebut;
+    currentStartDate = newStartDate;
   }
 }

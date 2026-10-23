@@ -1,16 +1,17 @@
-const SHEET_WORKOUT = 'Séance';
-const SHEET_PROGRAM = 'Programme';
-const SHEET_EXERCISE_LIST = 'Liste Exercices';
+const WORKOUT_SHEET_NAME  = 'Séance';
+const PROGRAM_SHEET_NAME  = 'Programme';
+const EXERCISE_LIST_SHEET_NAME  = 'Liste Exercices';
 
-const SHEET_HISTORY_PREFIX = 'Semaine ';
-const HISTORY_SHEETS_START_INDEX = 3; // number of fixed sheets (workout, program, exercise list) before the history sheets
+const HISTORY_SHEET_PREFIX = 'Semaine ';
+const FIXED_SHEET_COUNT = 3; // workout, program, exercise list
+const HISTORY_SHEET_START_INDEX = FIXED_SHEET_COUNT;
 
 function historySheetName(historyNumber) {
-  return SHEET_HISTORY_PREFIX + historyNumber;
+  return HISTORY_SHEET_PREFIX + historyNumber;
 }
 
 // returns the history number, or null if the sheet is not a history sheet
 function parseHistoryNumber(sheetName) {
-  const match = new RegExp('^' + SHEET_HISTORY_PREFIX + '(\\d+)$').exec(sheetName);
+  const match = new RegExp('^' + HISTORY_SHEET_PREFIX + '(\\d+)$').exec(sheetName);
   return match ? parseInt(match[1], 10) : null;
 }
