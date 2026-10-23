@@ -1,6 +1,6 @@
 /**
  * Colors each row of the program sheet with the light color of the matching
- * day, defined in DAY_COLOR_PALETTE.
+ * day, defined in WORKOUT_COLOR_PALETTE.
  */
 function colorProgramSheet(programSheet) {
   // count the workouts and stop if there are none
@@ -12,9 +12,9 @@ function colorProgramSheet(programSheet) {
     .getRange(PROGRAM_FIRST_WORKOUT_ROW, STANDARD_START_COL, workoutCount, 1)
     .getValues();
 
-  // color each row according to DAY_COLOR_PALETTE
+  // color each row according to WORKOUT_COLOR_PALETTE
   workoutNames.forEach((row, i) => {
-    const colors = DAY_COLOR_PALETTE[row[0]];
+    const colors = WORKOUT_COLOR_PALETTE[row[0]];
     if (!colors) return;
 
     const rowNumber = PROGRAM_FIRST_WORKOUT_ROW + i;
@@ -35,7 +35,7 @@ function colorWorkoutSheet(workoutSheet) {
   const workoutNameCell = workoutSheet
     .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL);
   const workoutName = workoutNameCell.getValue();
-  const colors = DAY_COLOR_PALETTE[workoutName];
+  const colors = WORKOUT_COLOR_PALETTE[workoutName];
   if (!colors) return;
 
   // color the selector and the table header
@@ -52,7 +52,7 @@ function colorWorkoutSheet(workoutSheet) {
  * color of the day, and the 4 stat cells with its light color.
  */
 function colorHistoryTable(historySheet, titleRow, workoutName) {
-  const colors = DAY_COLOR_PALETTE[workoutName];
+  const colors = WORKOUT_COLOR_PALETTE[workoutName];
   if (!colors) return;
   historySheet
     .getRange(titleRow, STANDARD_START_COL)
