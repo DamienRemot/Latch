@@ -1,0 +1,14 @@
+# clasp credentials (normally stored in your user folder, but just in case)
+.clasprc.json
+
+# Node (if you ever add npm tooling)
+node_modules/
+
+# OS and editor files
+Thumbs.db
+.DS_Store
+.vscode/
+
+# Local notes and secrets
+notes/
+.env
