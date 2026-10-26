@@ -34,16 +34,16 @@ function archiveWorkoutToHistory(workoutSheet) {
     .getRange(titleRow, STANDARD_START_COL)
     .setValue(workoutName);
   historySheet
-    .getRange(titleRow, STANDARD_START_COL + 1)
-    .setValue('Temps total');
+    .getRange(titleRow, HISTORY_TABLE_TIME_LABEL_COL)
+    .setValue(HISTORY_TABLE_TIME_LABEL);
   historySheet
-    .getRange(titleRow, STANDARD_START_COL + 2)
+    .getRange(titleRow, HISTORY_TABLE_TIME_VALUE_COL)
     .setValue(totalTime);
   historySheet
-    .getRange(titleRow, STANDARD_START_COL + 3)
-    .setValue('Faite le');
+    .getRange(titleRow, HISTORY_TABLE_DONE_ON_LABEL_COL)
+    .setValue(HISTORY_TABLE_DONE_ON_LABEL);
   historySheet
-    .getRange(titleRow, STANDARD_START_COL + 4)
+    .getRange(titleRow, HISTORY_TABLE_DONE_ON_VALUE_COL)
     .setValue(today);
 
   // copy the content (values and format) of the workout table
