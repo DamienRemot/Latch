@@ -9,3 +9,4 @@ const WORKOUT_COLOR_PALETTE  = {
   'Epaules/Biceps/Triceps': { background: '#d9695f', light: '#f6d5d1' },
   'Bonus':                  { background: '#666666', light: '#e0e0e0' }
 };
+const HEADER_FONT_COLOR = '#ffffff';  // Font color of the title and header cells that sit on a strong day color

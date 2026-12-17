@@ -21,7 +21,7 @@ function formatHistoryTable(historySheet, titleRow, tableRowCount) {
     .getRange(titleRow + 2, HISTORY_TABLE_START_COL, tableRowCount - 1, STANDARD_COL_COUNT);
 
   titleCell
-    .setFontColor('white');
+    .setFontColor(HEADER_FONT_COLOR);
   titleCell
     .setFontLine('underline');
   titleCell
@@ -48,7 +48,7 @@ function formatHistoryTable(historySheet, titleRow, tableRowCount) {
   titleAndStatsRange
     .setVerticalAlignment('middle');
 
-  headerRange.setFontColor('white');
+  headerRange.setFontColor(HEADER_FONT_COLOR);
 
   tableContentRange.setFontColor(null);
   tableContentRange.setFontStyle('normal');
@@ -65,17 +65,17 @@ function setHistoryTableBorders(historySheet, titleRow, tableRowCount) {
   const titleRange = historySheet
     .getRange(titleRow, HISTORY_TABLE_START_COL, 1, HISTORY_TABLE_TITLE_ROW_COL_COUNT);
   titleRange
-    .setBorder(true, true, false, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
+    .setBorder(true, true, false, true, null, null, BORDER_COLOR, BORDER_THICK);
   titleRange
-    .setBorder(null, null, true, null, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+    .setBorder(null, null, true, null, null, null, BORDER_COLOR, BORDER_MEDIUM);
 
   historySheet
     .getRange(titleRow, HISTORY_TABLE_START_COL)
-    .setBorder(null, null, null, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+    .setBorder(null, null, null, true, null, null, BORDER_COLOR, BORDER_MEDIUM);
 
   historySheet
     .getRange(titleRow + tableRowCount, HISTORY_TABLE_START_COL, 1, STANDARD_COL_COUNT)
-    .setBorder(null, null, true, null, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
+    .setBorder(null, null, true, null, null, null, BORDER_COLOR, BORDER_THICK);
 }
 
 
@@ -115,15 +115,15 @@ function formatExerciseList(exerciseListSheet, oldLastRow, newLastRow) {
   const newExercisesRange = exerciseListSheet
     .getRange(oldLastRow + 1, EXERCISE_LIST_START_COL, newExerciseCount, STANDARD_COL_COUNT);
   newExercisesRange
-    .setBorder(true, null, null, null, null, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
+    .setBorder(true, null, null, null, null, true, BORDER_COLOR, BORDER_THIN);
   newExercisesRange
-    .setBorder(null, null, null, null, true, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
+    .setBorder(null, null, null, null, true, null, BORDER_COLOR, BORDER_MEDIUM);
   newExercisesRange
-    .setBorder(null, true, true, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
+    .setBorder(null, true, true, true, null, null, BORDER_COLOR, BORDER_THICK);
 
   exerciseListSheet
     .getRange(oldLastRow + 1, EXERCISE_REPS_COLS[0], newExerciseCount, REPS_AND_WEIGHT_COL_COUNT)
-    .setBorder(null, null, null, null, true, null, '#000000', SpreadsheetApp.BorderStyle.SOLID);
+    .setBorder(null, null, null, null, true, null, BORDER_COLOR, BORDER_THIN);
 
   EXERCISE_REPS_COLS.forEach(repsCol => {
     exerciseListSheet

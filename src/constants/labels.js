@@ -1,3 +1,6 @@
+const MENU_TITLE_LABEL        = 'Séance';
+const MENU_SAVE_WORKOUT_LABEL = 'Enregistrer la séance du jour';
+
 const HISTORY_TABLE_TIME_LABEL 		= 'Temps total';
 const HISTORY_TABLE_DONE_ON_LABEL 	= 'Faite le';
 const HISTORY_WEEK_OF_LABEL 		= 'Semaine du';

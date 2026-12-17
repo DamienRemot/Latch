@@ -8,4 +8,3 @@ const REPS_AND_WEIGHT_COL_COUNT = SETS_PER_WORKOUT * SET_COL_COUNT;
 const FIXED_COL_COUNT 			= 4; // columns other than the reps/weight pairs
 
 const STANDARD_COL_COUNT 		= FIXED_COL_COUNT + REPS_AND_WEIGHT_COL_COUNT;
-const STANDARD_START_COL 		= 1;
