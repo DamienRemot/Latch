@@ -12,18 +12,18 @@ function saveWorkout() {
   const lastExerciseListRow = exerciseListSheet.getLastRow();
 
   // read names of the exercises already stored in the exercise list
-  const exerciseListNames = getExerciseListNames(exerciseListSheet)
+  const exerciseListNames = getExerciseListNames(exerciseListSheet);
 
   // go through each exercise row of today's workout
   for (let workoutRow = WORKOUT_FIRST_EXERCISE_ROW; workoutRow <= lastWorkoutRow; workoutRow++) {
     const exerciseName = workoutSheet
-      .getRange(workoutRow, STANDARD_START_COL)
-      .getValue(); 
+      .getRange(workoutRow, WORKOUT_START_COL)
+      .getValue();
     if (!exerciseName) continue;
 
     // read the new data of the exercise (unit, sets, rest, comments)
     const newExerciseData = workoutSheet
-      .getRange(workoutRow, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1)
+      .getRange(workoutRow, WORKOUT_DATA_START_COL, 1, STANDARD_COL_COUNT - 1)
       .getValues()[0];
 
     // look for the exercise in the exercise list
@@ -35,16 +35,15 @@ function saveWorkout() {
       // append new exercise at the end of the exercise list
       exerciseRowInList = exerciseListSheet.getLastRow() + 1;
       exerciseListSheet
-        .getRange(exerciseRowInList, STANDARD_START_COL)
-        .setValue(exerciseName); 
+        .getRange(exerciseRowInList, EXERCISE_LIST_START_COL)
+        .setValue(exerciseName);
       exerciseListNames.push(exerciseName);
     }
 
     // write the exercise data in the exercise list
     exerciseListSheet
-      .getRange(exerciseRowInList, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1)
+      .getRange(exerciseRowInList, EXERCISE_LIST_DATA_START_COL, 1, STANDARD_COL_COUNT - 1)
       .setValues([newExerciseData]);
-
   }
 
   // format the rows added to the exercise list, if any
