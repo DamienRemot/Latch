@@ -9,7 +9,7 @@ function colorProgramSheet(programSheet) {
 
   // read the list of days/workouts
   const workoutNames = programSheet
-    .getRange(PROGRAM_FIRST_WORKOUT_ROW, STANDARD_START_COL, workoutCount, 1)
+    .getRange(PROGRAM_FIRST_WORKOUT_ROW, PROGRAM_START_COL, workoutCount, 1)
     .getValues();
 
   // color each row according to WORKOUT_COLOR_PALETTE
@@ -19,7 +19,7 @@ function colorProgramSheet(programSheet) {
 
     const rowNumber = PROGRAM_FIRST_WORKOUT_ROW + i;
     programSheet
-      .getRange(rowNumber, STANDARD_START_COL, 1, PROGRAM_COL_COUNT)
+      .getRange(rowNumber, PROGRAM_START_COL, 1, PROGRAM_COL_COUNT)
       .setBackground(colors.light);
   });
 }
@@ -33,7 +33,7 @@ function colorProgramSheet(programSheet) {
 function colorWorkoutSheet(workoutSheet) {
   // read the day shown in the selector and its colors
   const workoutNameCell = workoutSheet
-    .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL);
+    .getRange(WORKOUT_TITLE_ROW, WORKOUT_START_COL);
   const workoutName = workoutNameCell.getValue();
   const colors = WORKOUT_COLOR_PALETTE[workoutName];
   if (!colors) return;
@@ -42,22 +42,22 @@ function colorWorkoutSheet(workoutSheet) {
   workoutNameCell
     .setBackground(colors.light);
   workoutSheet
-    .getRange(WORKOUT_HEADER_ROW, STANDARD_START_COL, 1, STANDARD_COL_COUNT)
+    .getRange(WORKOUT_HEADER_ROW, WORKOUT_START_COL, 1, STANDARD_COL_COUNT)
     .setBackground(colors.background);
 }
 
 
 /**
  * Colors the title row of a history table: the title cell with the strong
- * color of the day, and the 4 stat cells with its light color.
+ * color of the day, and the stat cells with its light color.
  */
 function colorHistoryTable(historySheet, titleRow, workoutName) {
   const colors = WORKOUT_COLOR_PALETTE[workoutName];
   if (!colors) return;
   historySheet
-    .getRange(titleRow, STANDARD_START_COL)
+    .getRange(titleRow, HISTORY_TABLE_START_COL)
     .setBackground(colors.background);
   historySheet
-    .getRange(titleRow, STANDARD_START_COL + 1, 1, 4)
+    .getRange(titleRow, HISTORY_TABLE_TIME_LABEL_COL, 1, HISTORY_TABLE_STATS_COL_COUNT)
     .setBackground(colors.light);
 }

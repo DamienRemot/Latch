@@ -4,21 +4,21 @@
  */
 function formatHistoryTable(historySheet, titleRow, tableRowCount) {
   const titleCell = historySheet
-    .getRange(titleRow, STANDARD_START_COL);
+    .getRange(titleRow, HISTORY_TABLE_START_COL);
   const timeLabelCell = historySheet
-    .getRange(titleRow, STANDARD_START_COL + 1);
+    .getRange(titleRow, HISTORY_TABLE_TIME_LABEL_COL);
   const timeValueCell = historySheet
-    .getRange(titleRow, STANDARD_START_COL + 2);
+    .getRange(titleRow, HISTORY_TABLE_TIME_VALUE_COL);
   const doneOnLabelCell = historySheet
-    .getRange(titleRow, STANDARD_START_COL + 3);
+    .getRange(titleRow, HISTORY_TABLE_DONE_ON_LABEL_COL);
   const doneOnValueCell = historySheet
-    .getRange(titleRow, STANDARD_START_COL + 4);
+    .getRange(titleRow, HISTORY_TABLE_DONE_ON_VALUE_COL);
   const titleAndStatsRange = historySheet
-    .getRange(titleRow, STANDARD_START_COL, 1, 5);
+    .getRange(titleRow, HISTORY_TABLE_START_COL, 1, HISTORY_TABLE_TITLE_ROW_COL_COUNT);
   const headerRange = historySheet
-    .getRange(titleRow + 1, STANDARD_START_COL, 1, STANDARD_COL_COUNT);
+    .getRange(titleRow + 1, HISTORY_TABLE_START_COL, 1, STANDARD_COL_COUNT);
   const tableContentRange = historySheet
-    .getRange(titleRow + 2, STANDARD_START_COL, tableRowCount - 1, STANDARD_COL_COUNT);
+    .getRange(titleRow + 2, HISTORY_TABLE_START_COL, tableRowCount - 1, STANDARD_COL_COUNT);
 
   titleCell
     .setFontColor('white');
@@ -39,7 +39,7 @@ function formatHistoryTable(historySheet, titleRow, tableRowCount) {
     .setHorizontalAlignment('right');
 
   doneOnValueCell
-    .setNumberFormat('dd/mm/yyyy');
+    .setNumberFormat(HISTORY_DATE_FORMAT);
   doneOnValueCell
     .setHorizontalAlignment('left');
 
@@ -63,18 +63,18 @@ function formatHistoryTable(historySheet, titleRow, tableRowCount) {
  */
 function setHistoryTableBorders(historySheet, titleRow, tableRowCount) {
   const titleRange = historySheet
-    .getRange(titleRow, STANDARD_START_COL, 1, 5);
+    .getRange(titleRow, HISTORY_TABLE_START_COL, 1, HISTORY_TABLE_TITLE_ROW_COL_COUNT);
   titleRange
     .setBorder(true, true, false, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
   titleRange
     .setBorder(null, null, true, null, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
 
   historySheet
-    .getRange(titleRow, STANDARD_START_COL)
+    .getRange(titleRow, HISTORY_TABLE_START_COL)
     .setBorder(null, null, null, true, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
 
   historySheet
-    .getRange(titleRow + tableRowCount, STANDARD_START_COL, 1, STANDARD_COL_COUNT)
+    .getRange(titleRow + tableRowCount, HISTORY_TABLE_START_COL, 1, STANDARD_COL_COUNT)
     .setBorder(null, null, true, null, null, null, '#000000', SpreadsheetApp.BorderStyle.SOLID_THICK);
 }
 
@@ -85,14 +85,14 @@ function setHistoryTableBorders(historySheet, titleRow, tableRowCount) {
  */
 function formatNewHistorySheet(newHistorySheet) {
   const titleCell = newHistorySheet
-    .getRange(HISTORY_TITLE_ROW, STANDARD_START_COL);
+    .getRange(HISTORY_TITLE_ROW, HISTORY_TITLE_COL);
   titleCell.setFontWeight('bold');
   titleCell.setFontSize(HISTORY_MAIN_TITLE_FONT_SIZE);
   titleCell.setHorizontalAlignment('center');
   titleCell.setVerticalAlignment('middle');
 
   const datesRange = newHistorySheet
-    .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL, 1, 3);
+    .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL, 1, HISTORY_DATES_COL_COUNT);
   datesRange.setFontWeight('bold');
   datesRange.setHorizontalAlignment('center');
   datesRange.setVerticalAlignment('middle');
@@ -102,7 +102,7 @@ function formatNewHistorySheet(newHistorySheet) {
       .setColumnWidth(i + 1, width);
   });
   newHistorySheet
-    .setRowHeights(1, newHistorySheet.getMaxRows(), 50);
+    .setRowHeights(1, newHistorySheet.getMaxRows(), HISTORY_ROW_HEIGHT);
 }
 
 
@@ -113,7 +113,7 @@ function formatExerciseList(exerciseListSheet, oldLastRow, newLastRow) {
   const newExerciseCount = newLastRow - oldLastRow;
 
   const newExercisesRange = exerciseListSheet
-    .getRange(oldLastRow + 1, STANDARD_START_COL, newExerciseCount, STANDARD_COL_COUNT);
+    .getRange(oldLastRow + 1, EXERCISE_LIST_START_COL, newExerciseCount, STANDARD_COL_COUNT);
   newExercisesRange
     .setBorder(true, null, null, null, null, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
   newExercisesRange
@@ -127,7 +127,7 @@ function formatExerciseList(exerciseListSheet, oldLastRow, newLastRow) {
 
   EXERCISE_REPS_COLS.forEach(repsCol => {
     exerciseListSheet
-      .getRange(oldLastRow + 1, repsCol, newExerciseCount, 2)
+      .getRange(oldLastRow + 1, repsCol, newExerciseCount, SET_COL_COUNT)
       .setBorder(null, null, null, null, false, null);
   });
 }
