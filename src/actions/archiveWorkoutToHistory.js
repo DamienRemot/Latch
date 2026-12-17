@@ -10,7 +10,7 @@ function archiveWorkoutToHistory(workoutSheet) {
   // count the exercise rows of the workout
   const exerciseRowCount = workoutSheet.getLastRow() - WORKOUT_FIRST_EXERCISE_ROW + 1;
   if (exerciseRowCount <= 0) return;
-  const tableRowCount = 1 + exerciseRowCount;
+  const tableRowCount = 1 + exerciseRowCount; // header row + exercise rows
 
   // find the history sheet where this workout must be archived
   const historyResult = getOrCreateHistorySheetForDate(spreadsheet, today);
@@ -21,7 +21,7 @@ function archiveWorkoutToHistory(workoutSheet) {
 
   // read the workout name (day and session)
   const workoutName = workoutSheet
-    .getRange(WORKOUT_TITLE_ROW, STANDARD_START_COL)
+    .getRange(WORKOUT_TITLE_ROW, WORKOUT_START_COL)
     .getValue();
 
   // read the total time of the workout
@@ -31,7 +31,7 @@ function archiveWorkoutToHistory(workoutSheet) {
 
   // write the title and stats of the new history table
   historySheet
-    .getRange(titleRow, STANDARD_START_COL)
+    .getRange(titleRow, HISTORY_TABLE_START_COL)
     .setValue(workoutName);
   historySheet
     .getRange(titleRow, HISTORY_TABLE_TIME_LABEL_COL)
@@ -48,9 +48,9 @@ function archiveWorkoutToHistory(workoutSheet) {
 
   // copy the content (values and format) of the workout table
   const sourceRange = workoutSheet
-    .getRange(WORKOUT_HEADER_ROW, 1, tableRowCount, STANDARD_COL_COUNT);
+    .getRange(WORKOUT_HEADER_ROW, WORKOUT_START_COL, tableRowCount, STANDARD_COL_COUNT);
   const destinationRange = historySheet
-    .getRange(titleRow + 1, STANDARD_START_COL, tableRowCount, STANDARD_COL_COUNT);
+    .getRange(titleRow + 1, HISTORY_TABLE_START_COL, tableRowCount, STANDARD_COL_COUNT);
   sourceRange.copyTo(destinationRange, SpreadsheetApp.CopyPasteType.PASTE_VALUES, false);
   sourceRange.copyTo(destinationRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
 
