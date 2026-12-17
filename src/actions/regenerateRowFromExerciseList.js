@@ -12,11 +12,11 @@ function regenerateRowFromExerciseList(workoutSheet, exerciseListSheet, workoutR
   const exerciseRowInList = EXERCISE_LIST_FIRST_ROW + indexInExerciseList;
 
   const storedData = exerciseListSheet
-    .getRange(exerciseRowInList, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1)
+    .getRange(exerciseRowInList, EXERCISE_LIST_DATA_START_COL, 1, STANDARD_COL_COUNT - 1)
     .getValues();
 
   const dataRange = workoutSheet
-    .getRange(workoutRow, STANDARD_START_COL + 1, 1, STANDARD_COL_COUNT - 1);
+    .getRange(workoutRow, WORKOUT_DATA_START_COL, 1, STANDARD_COL_COUNT - 1);
   dataRange.setValues(storedData);
 
   const repsAndWeightRange = workoutSheet

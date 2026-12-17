@@ -13,7 +13,7 @@ function getOrCreateHistorySheetForDate(spreadsheet, targetDate) {
 
   // fail if there is no history sheet at all
   if (historyEntries.length === 0) {
-    throw new Error('No history sheet has been found. Create at least a first history sheet, providing a date range.');
+    throw new Error(NO_HISTORY_SHEET_MESSAGE);
   }
 
   // read latest history sheet
@@ -43,7 +43,7 @@ function getOrCreateHistorySheetForDate(spreadsheet, targetDate) {
 
   // raise an error if the target date is before the latest existing week
   if (targetDate.getTime() < startDate.getTime()) {
-    throw new Error('Today is before the start of the latest history sheet.');
+    throw new Error(TODAY_BEFORE_HISTORY_MESSAGE);
   }
 
   let currentHistoryNumber = lastHistoryNumber;
@@ -52,23 +52,23 @@ function getOrCreateHistorySheetForDate(spreadsheet, targetDate) {
     // move on to the next week
     currentHistoryNumber++;
     const newStartDate = new Date(currentStartDate);
-    newStartDate.setDate(newStartDate.getDate() + 7);
+    newStartDate.setDate(newStartDate.getDate() + HISTORY_WEEK_DAY_COUNT);
     const newEndDate = new Date(newStartDate);
-    newEndDate.setDate(newEndDate.getDate() + 6);
+    newEndDate.setDate(newEndDate.getDate() + HISTORY_WEEK_DAY_COUNT - 1);
 
     // create the new history sheet
     const newHistorySheet = spreadsheet
       .insertSheet(historySheetName(currentHistoryNumber), HISTORY_SHEET_START_INDEX);
 
     newHistorySheet
-      .getRange(HISTORY_TITLE_ROW, STANDARD_START_COL)
-      .setValue('Semaine du');
+      .getRange(HISTORY_TITLE_ROW, HISTORY_TITLE_COL)
+      .setValue(HISTORY_WEEK_OF_LABEL);
     newHistorySheet
       .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL)
       .setValue(newStartDate);
     newHistorySheet
-      .getRange(HISTORY_TITLE_ROW, HISTORY_START_DATE_COL + 1)
-      .setValue('au');
+      .getRange(HISTORY_TITLE_ROW, HISTORY_DATE_SEPARATOR_COL)
+      .setValue(HISTORY_DATES_SEPARATOR_LABEL);
     newHistorySheet
       .getRange(HISTORY_TITLE_ROW, HISTORY_END_DATE_COL)
       .setValue(newEndDate);
@@ -86,11 +86,10 @@ function getOrCreateHistorySheetForDate(spreadsheet, targetDate) {
 }
 
 
-
 // ---------------------------------------------------------------------------
 // Helpers: naming convention of the history sheets ("<prefix> <number>").
 // Used only by getOrCreateHistorySheetForDate; the prefix itself is defined
-// in config/sheetNames.js (HISTORY_SHEET_PREFIX).
+// in constants/sheetNames.js (HISTORY_SHEET_PREFIX).
 // ---------------------------------------------------------------------------
 
 /**
