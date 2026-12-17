@@ -11,7 +11,7 @@ function onEdit(e) {
   const editedRow = editedCell.getRow();
 
   // case 1: the workout of the day changed
-  if (editedRow === WORKOUT_TITLE_ROW && editedCol === STANDARD_START_COL) {
+  if (editedRow === WORKOUT_TITLE_ROW && editedCol === WORKOUT_START_COL) {
     const spreadsheet = sheet.getParent();
     const programSheet = spreadsheet.getSheetByName(PROGRAM_SHEET_NAME);
     const exerciseListSheet = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME);
@@ -21,7 +21,7 @@ function onEdit(e) {
   }
 
   // case 2: the exercise changed on a single row
-  if (editedRow >= WORKOUT_FIRST_EXERCISE_ROW && editedCol === STANDARD_START_COL) {
+  if (editedRow >= WORKOUT_FIRST_EXERCISE_ROW && editedCol === WORKOUT_START_COL) {
     const exerciseName = editedCell.getValue();
     if (exerciseName) {
       const spreadsheet = sheet.getParent();
@@ -35,8 +35,8 @@ function onEdit(e) {
   // case 3: a data cell was edited
   if (
     editedRow >= WORKOUT_FIRST_EXERCISE_ROW
-    && editedCol >= STANDARD_START_COL + 1
-    && editedCol <= STANDARD_START_COL + STANDARD_COL_COUNT - 1
+    && editedCol >= WORKOUT_DATA_START_COL
+    && editedCol <= WORKOUT_START_COL + STANDARD_COL_COUNT - 1
   ) {
     removeWorkoutReminderStyle(editedCell);
   }

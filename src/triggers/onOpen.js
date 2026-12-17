@@ -4,8 +4,8 @@
  */
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('Séance')
-    .addItem('Enregistrer la séance du jour', 'saveWorkout')
+    .createMenu(MENU_TITLE_LABEL)
+    .addItem(MENU_SAVE_WORKOUT_LABEL, 'saveWorkout')
     .addToUi();
 
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
