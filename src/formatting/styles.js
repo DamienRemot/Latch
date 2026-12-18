@@ -149,3 +149,48 @@ function removeWorkoutReminderStyle(range) {
   range.setFontColor(null);
   range.setFontStyle('normal');
 }
+
+
+/**
+ * Formats a newly added equipment column of the equipment list.
+ */
+function formatNewEquipmentColumn(equipmentListSheet, targetCol) {
+  const previousCol = targetCol - 1;
+  const lastRow = Math.max(equipmentListSheet.getLastRow(), EQUIPMENT_LIST_HEADER_ROW);
+  const rowCount = lastRow - EQUIPMENT_LIST_HEADER_ROW + 1;
+
+  const previousColumn = equipmentListSheet.getRange(EQUIPMENT_LIST_HEADER_ROW, previousCol, rowCount, 1);
+  const newColumn = equipmentListSheet.getRange(EQUIPMENT_LIST_HEADER_ROW, targetCol, rowCount, 1);
+
+  // same format as the previous column (fill, font, alignment, borders)
+  previousColumn.copyTo(newColumn, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  equipmentListSheet.setColumnWidth(targetCol, EQUIPMENT_LIST_COL_WIDTH);
+
+  // the thick right border moves to the new last column
+  previousColumn
+    .setBorder(null, null, null, true, null, null, BORDER_COLOR, BORDER_THIN);
+  newColumn
+    .setBorder(null, null, null, true, null, null, BORDER_COLOR, BORDER_THICK);
+}
+
+/**
+ * Formats a row added at the bottom of the equipment list.
+ */
+function formatNewEquipmentRow(equipmentListSheet, newRow) {
+  const colCount = equipmentListSheet.getLastColumn() - EQUIPMENT_LIST_START_COL + 1;
+  const newRange = equipmentListSheet.getRange(newRow, EQUIPMENT_LIST_START_COL, 1, colCount);
+
+  // model: an inner row (two rows above), or the previous one when there is none
+  const modelRow = newRow - 2 >= EQUIPMENT_LIST_FIRST_ROW ? newRow - 2 : newRow - 1;
+  if (modelRow >= EQUIPMENT_LIST_FIRST_ROW) {
+    equipmentListSheet
+      .getRange(modelRow, EQUIPMENT_LIST_START_COL, 1, colCount)
+      .copyTo(newRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  }
+
+  // thin line on top (replaces the previous closing line), thick line at the bottom
+  newRange
+    .setBorder(true, null, null, null, null, null, BORDER_COLOR, BORDER_THIN);
+  newRange
+    .setBorder(null, null, true, null, null, null, BORDER_COLOR, BORDER_THICK);
+}

@@ -1,9 +1,9 @@
 /**
  * Generates the table of the workout sheet for the given day: clears the previous
- * table and replaces it with one row per exercise of the program, pre-filled
- * from the exercise list.
+ * table and replaces it with one row per exercise of the program, with its
+ * default equipment, pre-filled from the exercise list.
  */
-function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet) {
+function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet, equipmentListSheet) {
   // find the row of today's workout in the program sheet
   const workoutName = workoutSheet
     .getRange(WORKOUT_TITLE_ROW, WORKOUT_START_COL)
@@ -27,24 +27,30 @@ function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet) {
     .split(PROGRAM_EXERCISES_SEPARATOR)
     .filter(name => name !== '');
 
-  // clear the previous table (from the first exercise row to the last used row)
+  // clear the previous table: content and equipment dropdowns
   const lastWorkoutRow = workoutSheet.getLastRow();
   const workoutExerciseCount = lastWorkoutRow - WORKOUT_FIRST_EXERCISE_ROW + 1;
   if (lastWorkoutRow >= WORKOUT_FIRST_EXERCISE_ROW) {
     workoutSheet
       .getRange(WORKOUT_FIRST_EXERCISE_ROW, WORKOUT_START_COL, workoutExerciseCount, STANDARD_COL_COUNT)
       .clearContent();
+    workoutSheet
+      .getRange(WORKOUT_FIRST_EXERCISE_ROW, WORKOUT_EQUIPMENT_COL, workoutExerciseCount, 1)
+      .clearDataValidations();
   }
 
-  // load the names of the known exercises (used for lookups)
-  const exerciseListNames = getExerciseListNames(exerciseListSheet);
+  // load the known (exercise, equipment) pairs and the equipment catalog
+  const exerciseListKeys = getExerciseListKeys(exerciseListSheet);
+  const equipmentCatalog = getEquipmentCatalog(equipmentListSheet);
 
   colorWorkoutSheet(workoutSheet);
 
-  // write one row per exercise
+  // write one row per exercise, with its default equipment and its dropdown
   workoutExerciseNames.forEach((exerciseName, i) => {
     const workoutRow = WORKOUT_FIRST_EXERCISE_ROW + i;
+
     workoutSheet.getRange(workoutRow, WORKOUT_START_COL).setValue(exerciseName);
-    regenerateRowFromExerciseList(workoutSheet, exerciseListSheet, workoutRow, exerciseName, exerciseListNames);
+    const equipment = fillEquipmentCell(workoutSheet, workoutRow, equipmentCatalog, exerciseName);
+    regenerateRowFromExerciseList(workoutSheet, exerciseListSheet, workoutRow, exerciseName, equipment, exerciseListKeys);
   });
 }

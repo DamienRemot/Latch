@@ -15,24 +15,38 @@ function onEdit(e) {
     const spreadsheet = sheet.getParent();
     const programSheet = spreadsheet.getSheetByName(PROGRAM_SHEET_NAME);
     const exerciseListSheet = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME);
+    const equipmentListSheet = spreadsheet.getSheetByName(EQUIPMENT_LIST_SHEET_NAME);
     colorWorkoutSheet(sheet);
-    generateWorkoutTable(sheet, programSheet, exerciseListSheet);
+    generateWorkoutTable(sheet, programSheet, exerciseListSheet, equipmentListSheet);
     return;
   }
 
-  // case 2: the exercise changed on a single row
+  // case 2: the exercise changed on a single row: default equipment and dropdown, then reminders
   if (editedRow >= WORKOUT_FIRST_EXERCISE_ROW && editedCol === WORKOUT_START_COL) {
     const exerciseName = editedCell.getValue();
     if (exerciseName) {
       const spreadsheet = sheet.getParent();
       const exerciseListSheet = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME);
-      const exerciseListNames = getExerciseListNames(exerciseListSheet);
-      regenerateRowFromExerciseList(sheet, exerciseListSheet, editedRow, exerciseName, exerciseListNames);
+      const equipmentListSheet = spreadsheet.getSheetByName(EQUIPMENT_LIST_SHEET_NAME);
+
+      const equipment = fillEquipmentCell(sheet, editedRow, getEquipmentCatalog(equipmentListSheet), exerciseName);
+      regenerateRowFromExerciseList(sheet, exerciseListSheet, editedRow, exerciseName, equipment, getExerciseListKeys(exerciseListSheet));
     }
     return;
   }
 
-  // case 3: a data cell was edited
+  // case 3: the equipment changed on a single row
+  if (editedRow >= WORKOUT_FIRST_EXERCISE_ROW && editedCol === WORKOUT_EQUIPMENT_COL) {
+    const exerciseName = sheet.getRange(editedRow, WORKOUT_START_COL).getValue();
+    if (exerciseName) {
+      const spreadsheet = sheet.getParent();
+      const exerciseListSheet = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME);
+      regenerateRowFromExerciseList(sheet, exerciseListSheet, editedRow, exerciseName, editedCell.getValue(), getExerciseListKeys(exerciseListSheet));
+    }
+    return;
+  }
+
+  // case 4: a data cell was edited
   if (
     editedRow >= WORKOUT_FIRST_EXERCISE_ROW
     && editedCol >= WORKOUT_DATA_START_COL
