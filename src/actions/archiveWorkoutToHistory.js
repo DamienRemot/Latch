@@ -1,6 +1,7 @@
 /**
  * Archives the table of the workout sheet into the right history sheet
- * stacking it below the tables already there.
+ * stacking it below the tables already there. Exercise and equipment are
+ * merged in a single column ("exercise | equipment").
  */
 function archiveWorkoutToHistory(workoutSheet) {
   const spreadsheet = workoutSheet.getParent();
@@ -46,15 +47,45 @@ function archiveWorkoutToHistory(workoutSheet) {
     .getRange(titleRow, HISTORY_TABLE_DONE_ON_VALUE_COL)
     .setValue(today);
 
-  // copy the content (values and format) of the workout table
-  const sourceRange = workoutSheet
-    .getRange(WORKOUT_HEADER_ROW, WORKOUT_START_COL, tableRowCount, STANDARD_COL_COUNT);
-  const destinationRange = historySheet
-    .getRange(titleRow + 1, HISTORY_TABLE_START_COL, tableRowCount, STANDARD_COL_COUNT);
-  sourceRange.copyTo(destinationRange, SpreadsheetApp.CopyPasteType.PASTE_VALUES, false);
-  sourceRange.copyTo(destinationRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  // data columns (unit, reps/weight, rest, comments): values and format, one column to the left
+  const sourceDataRange = workoutSheet
+    .getRange(WORKOUT_HEADER_ROW, WORKOUT_DATA_START_COL, tableRowCount, DATA_COL_COUNT);
+  const destinationDataRange = historySheet
+    .getRange(titleRow + 1, HISTORY_TABLE_START_COL + 1, tableRowCount, DATA_COL_COUNT);
+  sourceDataRange.copyTo(destinationDataRange, SpreadsheetApp.CopyPasteType.PASTE_VALUES, false);
+  sourceDataRange.copyTo(destinationDataRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+
+  // first column: format of the exercise column, "exercise | equipment" as value
+  const sourceNameRange = workoutSheet
+    .getRange(WORKOUT_HEADER_ROW, WORKOUT_START_COL, tableRowCount, 1);
+  const destinationNameRange = historySheet
+    .getRange(titleRow + 1, HISTORY_TABLE_START_COL, tableRowCount, 1);
+  sourceNameRange.copyTo(destinationNameRange, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+
+  const mergedNames = workoutSheet
+    .getRange(WORKOUT_HEADER_ROW, WORKOUT_START_COL, tableRowCount, 2)
+    .getValues()
+    .map((row, i) => [i === 0 ? HISTORY_EXERCISE_HEADER_LABEL : mergeExerciseAndEquipment(row[0], row[1])]);
+  destinationNameRange.setValues(mergedNames);
 
   // color the table according to the day and format its content
   colorHistoryTable(historySheet, titleRow, workoutName);
   formatHistoryTable(historySheet, titleRow, tableRowCount);
+}
+
+
+// ---------------------------------------------------------------------------
+// Helper: name of an exercise row in the history.
+// Used only by archiveWorkoutToHistory.
+// ---------------------------------------------------------------------------
+
+/**
+ * "exercise | equipment", or just the exercise when there is no equipment.
+ */
+function mergeExerciseAndEquipment(exerciseName, equipment) {
+  if (!exerciseName) return '';
+  const normalized = normalizeEquipment(equipment);
+  return normalized === ''
+    ? String(exerciseName)
+    : String(exerciseName) + HISTORY_EXERCISE_SEPARATOR + normalized;
 }

@@ -16,9 +16,9 @@ function formatHistoryTable(historySheet, titleRow, tableRowCount) {
   const titleAndStatsRange = historySheet
     .getRange(titleRow, HISTORY_TABLE_START_COL, 1, HISTORY_TABLE_TITLE_ROW_COL_COUNT);
   const headerRange = historySheet
-    .getRange(titleRow + 1, HISTORY_TABLE_START_COL, 1, STANDARD_COL_COUNT);
+    .getRange(titleRow + 1, HISTORY_TABLE_START_COL, 1, HISTORY_TABLE_COL_COUNT);
   const tableContentRange = historySheet
-    .getRange(titleRow + 2, HISTORY_TABLE_START_COL, tableRowCount - 1, STANDARD_COL_COUNT);
+    .getRange(titleRow + 2, HISTORY_TABLE_START_COL, tableRowCount - 1, HISTORY_TABLE_COL_COUNT);
 
   titleCell
     .setFontColor(HEADER_FONT_COLOR);
@@ -74,7 +74,7 @@ function setHistoryTableBorders(historySheet, titleRow, tableRowCount) {
     .setBorder(null, null, null, true, null, null, BORDER_COLOR, BORDER_MEDIUM);
 
   historySheet
-    .getRange(titleRow + tableRowCount, HISTORY_TABLE_START_COL, 1, STANDARD_COL_COUNT)
+    .getRange(titleRow + tableRowCount, HISTORY_TABLE_START_COL, 1, HISTORY_TABLE_COL_COUNT)
     .setBorder(null, null, true, null, null, null, BORDER_COLOR, BORDER_THICK);
 }
 
@@ -97,7 +97,7 @@ function formatNewHistorySheet(newHistorySheet) {
   datesRange.setHorizontalAlignment('center');
   datesRange.setVerticalAlignment('middle');
 
-  STANDARD_TABLE_COL_WIDTHS.forEach((width, i) => {
+  HISTORY_TABLE_COL_WIDTHS.forEach((width, i) => {
     newHistorySheet
       .setColumnWidth(i + 1, width);
   });
@@ -172,6 +172,7 @@ function formatNewEquipmentColumn(equipmentListSheet, targetCol) {
   newColumn
     .setBorder(null, null, null, true, null, null, BORDER_COLOR, BORDER_THICK);
 }
+
 
 /**
  * Formats a row added at the bottom of the equipment list.

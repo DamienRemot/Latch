@@ -1,13 +1,14 @@
 const MENU_TITLE_LABEL        = 'Séance';
 const MENU_SAVE_WORKOUT_LABEL = 'Enregistrer la séance du jour';
 
+const EQUIPMENT_LIST_HEADER_LABEL = 'Matériel ';
+
 const HISTORY_TABLE_TIME_LABEL 		= 'Temps total';
 const HISTORY_TABLE_DONE_ON_LABEL 	= 'Faite le';
 const HISTORY_WEEK_OF_LABEL 		= 'Semaine du';
 const HISTORY_DATES_SEPARATOR_LABEL = 'au';
-
-const EQUIPMENT_LIST_HEADER_LABEL = 'Matériel ';
-
+const HISTORY_EXERCISE_SEPARATOR    = ' | ';
+const HISTORY_EXERCISE_HEADER_LABEL = 'Exercice | Matériel';
 const HISTORY_DATE_FORMAT = 'dd/mm/yyyy';
 
 function workoutNotInProgramMessage(workoutName) {
