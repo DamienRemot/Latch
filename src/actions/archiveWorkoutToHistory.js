@@ -25,10 +25,10 @@ function archiveWorkoutToHistory(workoutSheet) {
     .getRange(WORKOUT_TITLE_ROW, WORKOUT_START_COL)
     .getValue();
 
-  // read the total time of the workout
-  const totalTime = workoutSheet
-    .getRange(WORKOUT_TITLE_ROW, WORKOUT_TIME_VALUE_COL)
-    .getDisplayValue();
+  // read the total time of the workout (a reminder is not a real time)
+  const timeCell = workoutSheet
+    .getRange(WORKOUT_TITLE_ROW, WORKOUT_TIME_VALUE_COL);
+  const totalTime = hasReminderStyle(timeCell) ? '' : timeCell.getDisplayValue();
 
   // write the title and stats of the new history table
   historySheet

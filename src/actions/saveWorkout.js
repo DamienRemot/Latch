@@ -1,11 +1,13 @@
 /**
  * Saves the workout of the day: copies each (exercise, equipment) pair's latest
  * values into the exercise list, makes sure the pair is in the equipment catalog,
- * restyles the reminders, archives the workout in the history and clears the timer cell.
+ * restyles the reminders, stores the time in the program sheet, archives the workout
+ * in the history and clears the timer cell.
  */
 function saveWorkout() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   const workoutSheet = spreadsheet.getSheetByName(WORKOUT_SHEET_NAME);
+  const programSheet = spreadsheet.getSheetByName(PROGRAM_SHEET_NAME);
   const exerciseListSheet = spreadsheet.getSheetByName(EXERCISE_LIST_SHEET_NAME);
   const equipmentListSheet = spreadsheet.getSheetByName(EQUIPMENT_LIST_SHEET_NAME);
 
@@ -75,11 +77,13 @@ function saveWorkout() {
     .getRange(WORKOUT_FIRST_EXERCISE_ROW, EXERCISE_REPS_COLS[0], workoutExerciseCount, REPS_AND_WEIGHT_COL_COUNT);
   styleWorkoutReminders(repsAndWeightRange);
 
+  // store the time of this workout in the program sheet (shown as a reminder next time)
+  saveLastWorkoutTime(workoutSheet, programSheet);
+  const timeCell = workoutSheet.getRange(WORKOUT_TITLE_ROW, WORKOUT_TIME_VALUE_COL);
+  if (!timeCell.isBlank()) {
+    styleWorkoutReminders(timeCell);
+  }
+
   // archive the workout table in the history
   archiveWorkoutToHistory(workoutSheet);
-
-  // clear the timer cell
-  workoutSheet
-    .getRange(WORKOUT_TITLE_ROW, WORKOUT_TIME_VALUE_COL)
-    .clearContent();
 }

@@ -195,3 +195,11 @@ function formatNewEquipmentRow(equipmentListSheet, newRow) {
   newRange
     .setBorder(null, null, true, null, null, null, BORDER_COLOR, BORDER_THICK);
 }
+
+/**
+ * True if the cell is styled as a reminder (italic), meaning its content is not
+ * a value typed by the user.
+ */
+function hasReminderStyle(cell) {
+  return cell.getFontStyle() === 'italic';
+}

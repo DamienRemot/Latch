@@ -1,23 +1,18 @@
 /**
  * Generates the table of the workout sheet for the given day: clears the previous
  * table and replaces it with one row per exercise of the program, with its
- * default equipment, pre-filled from the exercise list.
+ * default equipment, pre-filled from the exercise list. Also shows the time of
+ * the last workout of this kind as a reminder.
  */
 function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet, equipmentListSheet) {
   // find the row of today's workout in the program sheet
   const workoutName = workoutSheet
     .getRange(WORKOUT_TITLE_ROW, WORKOUT_START_COL)
     .getValue();
-  const lastProgramRow = programSheet.getLastRow();
-  const programWorkoutNames = programSheet
-    .getRange(PROGRAM_FIRST_WORKOUT_ROW, PROGRAM_START_COL, lastProgramRow - PROGRAM_HEADER_ROW, 1)
-    .getValues()
-    .map(row => row[0]);
-  const workoutIndexInProgram = programWorkoutNames.indexOf(workoutName);
-  if (workoutIndexInProgram === -1) {
+  const workoutRowInProgram = getProgramWorkoutRow(programSheet, workoutName);
+  if (workoutRowInProgram === -1) {
     throw new Error(workoutNotInProgramMessage(workoutName));
   }
-  const workoutRowInProgram = PROGRAM_FIRST_WORKOUT_ROW + workoutIndexInProgram;
 
   // read the exercises of this workout
   const exercisesText = programSheet
@@ -53,4 +48,7 @@ function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet, equ
     const equipment = fillEquipmentCell(workoutSheet, workoutRow, equipmentCatalog, exerciseName);
     regenerateRowFromExerciseList(workoutSheet, exerciseListSheet, workoutRow, exerciseName, equipment, exerciseListKeys);
   });
+
+  // reminder: time of the last workout of this kind
+  showLastWorkoutTime(workoutSheet, programSheet, workoutRowInProgram);
 }

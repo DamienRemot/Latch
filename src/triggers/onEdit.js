@@ -46,11 +46,17 @@ function onEdit(e) {
     return;
   }
 
-  // case 4: a data cell was edited
+  // case 4: the time was typed: it is no longer a reminder
+  if (editedRow === WORKOUT_TITLE_ROW && editedCol === WORKOUT_TIME_VALUE_COL) {
+    removeWorkoutReminderStyle(editedCell);
+    return;
+  }
+
+  // case 5: a reps or weight cell was edited: it is no longer a reminder
   if (
     editedRow >= WORKOUT_FIRST_EXERCISE_ROW
-    && editedCol >= WORKOUT_DATA_START_COL
-    && editedCol <= WORKOUT_START_COL + STANDARD_COL_COUNT - 1
+    && editedCol >= EXERCISE_REPS_COLS[0]
+    && editedCol < EXERCISE_REPS_COLS[0] + REPS_AND_WEIGHT_COL_COUNT
   ) {
     removeWorkoutReminderStyle(editedCell);
   }
