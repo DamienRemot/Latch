@@ -7,8 +7,9 @@ const HISTORY_TABLE_TIME_LABEL 		= 'Temps total';
 const HISTORY_TABLE_DONE_ON_LABEL 	= 'Faite le';
 const HISTORY_WEEK_OF_LABEL 		= 'Semaine du';
 const HISTORY_DATES_SEPARATOR_LABEL = 'au';
-const HISTORY_EXERCISE_SEPARATOR    = ' | ';
-const HISTORY_EXERCISE_HEADER_LABEL = 'Exercice | Matériel';
+const HISTORY_EQUIPMENT_PREFIX      = ' (';
+const HISTORY_EQUIPMENT_SUFFIX      = ')';
+const HISTORY_EXERCISE_HEADER_LABEL = 'Exercice';
 const HISTORY_DATE_FORMAT = 'dd/mm/yyyy';
 
 function workoutNotInProgramMessage(workoutName) {

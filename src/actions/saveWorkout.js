@@ -71,7 +71,10 @@ function saveWorkout() {
     formatExerciseList(exerciseListSheet, lastExerciseListRow, newLastExerciseListRow);
   }
 
-  // restyle the workout rows as grey/italic reminders of the values just saved
+  // archive the workout table in the history
+  archiveWorkoutToHistory(workoutSheet);
+
+  // restyle the workout rows as reminders of the values just saved
   const workoutExerciseCount = lastWorkoutRow - WORKOUT_FIRST_EXERCISE_ROW + 1;
   const repsAndWeightRange = workoutSheet
     .getRange(WORKOUT_FIRST_EXERCISE_ROW, EXERCISE_REPS_COLS[0], workoutExerciseCount, REPS_AND_WEIGHT_COL_COUNT);
@@ -83,7 +86,4 @@ function saveWorkout() {
   if (!timeCell.isBlank()) {
     styleWorkoutReminders(timeCell);
   }
-
-  // archive the workout table in the history
-  archiveWorkoutToHistory(workoutSheet);
 }

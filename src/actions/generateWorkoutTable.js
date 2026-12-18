@@ -14,6 +14,9 @@ function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet, equ
     throw new Error(workoutNotInProgramMessage(workoutName));
   }
 
+  // reminder: time of the last workout of this kind
+  showLastWorkoutTime(workoutSheet, programSheet, workoutRowInProgram);
+
   // read the exercises of this workout
   const exercisesText = programSheet
     .getRange(workoutRowInProgram, PROGRAM_EXERCISES_COL)
@@ -48,7 +51,4 @@ function generateWorkoutTable(workoutSheet, programSheet, exerciseListSheet, equ
     const equipment = fillEquipmentCell(workoutSheet, workoutRow, equipmentCatalog, exerciseName);
     regenerateRowFromExerciseList(workoutSheet, exerciseListSheet, workoutRow, exerciseName, equipment, exerciseListKeys);
   });
-
-  // reminder: time of the last workout of this kind
-  showLastWorkoutTime(workoutSheet, programSheet, workoutRowInProgram);
 }

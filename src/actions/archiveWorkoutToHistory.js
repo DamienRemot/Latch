@@ -1,7 +1,7 @@
 /**
  * Archives the table of the workout sheet into the right history sheet
  * stacking it below the tables already there. Exercise and equipment are
- * merged in a single column ("exercise | equipment").
+ * merged in a single column "exercise (equipment)".
  */
 function archiveWorkoutToHistory(workoutSheet) {
   const spreadsheet = workoutSheet.getParent();
@@ -80,12 +80,12 @@ function archiveWorkoutToHistory(workoutSheet) {
 // ---------------------------------------------------------------------------
 
 /**
- * "exercise | equipment", or just the exercise when there is no equipment.
+ * "exercise (equipment)", or just the exercise when there is no equipment.
  */
 function mergeExerciseAndEquipment(exerciseName, equipment) {
   if (!exerciseName) return '';
   const normalized = normalizeEquipment(equipment);
   return normalized === ''
     ? String(exerciseName)
-    : String(exerciseName) + HISTORY_EXERCISE_SEPARATOR + normalized;
+    : String(exerciseName) + HISTORY_EQUIPMENT_PREFIX + normalized + HISTORY_EQUIPMENT_SUFFIX;
 }

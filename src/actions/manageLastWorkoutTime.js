@@ -7,12 +7,11 @@ function showLastWorkoutTime(workoutSheet, programSheet, programRow) {
   const lastTimeCell = programSheet.getRange(programRow, PROGRAM_LAST_TIME_COL);
 
   timeCell.clearContent();
-  removeWorkoutReminderStyle(timeCell);
+  styleWorkoutReminders(timeCell);
   if (lastTimeCell.isBlank()) return;
 
   lastTimeCell.copyTo(timeCell, SpreadsheetApp.CopyPasteType.PASTE_VALUES, false);
   timeCell.setNumberFormat(lastTimeCell.getNumberFormat());
-  styleWorkoutReminders(timeCell);
 }
 
 
