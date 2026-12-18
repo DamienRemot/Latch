@@ -162,7 +162,6 @@ cd Latch
 ## Workflow
 
 ```bash
-# 1. edit the code in VS Code
 clasp push           # send to Apps Script and test in the Sheet
 git add .
 git commit -m "..."
